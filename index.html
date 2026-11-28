@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06081a"><meta name="description" content="HumiraAI — your smart AI assistant. Think, ask, create and more.">
+<title>HumiraAI — Your Smart AI Assistant</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%236b35ff'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial' font-style='italic'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grid-glow"></div>
+
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brand-mark">H</span><span>Humira<span class="violet">AI</span></span></a>
+  <nav class="desktop-nav" id="deskNav"><a class="active" href="#home">Home</a><a href="#features">Features</a><a href="#download">Download</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="searchBtn" aria-label="Search"></button>
+    <span id="authArea"><button class="btn btn-ghost" data-open-auth="login">Login</button> <button class="btn btn-primary" data-open-auth="register">Sign Up</button></span>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mobileNav"><a href="#home">Home</a><a href="#features">Features</a><a href="#download">Download</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#contact">Contact</a><span id="authAreaM"><button class="btn btn-primary" data-open-auth="login" style="width:100%">Login / Sign Up</button></span></nav>
+
+<main>
+<section class="section hero" id="home">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse-dot"></span> The next generation assistant</div>
+    <h1>Humira<span class="gradient-text">AI</span></h1>
+    <h2>Your Smart <span class="gradient-text">AI Assistant</span></h2>
+    <div class="hero-words"><span>Think</span><b>•</b><span>Ask</span><b>•</b><span>Create</span><b>•</b><span>More</span></div>
+    <p class="hero-sub">Experience the next generation AI assistant with powerful features, voice interaction and unlimited possibilities.</p>
+    <div class="hero-actions" style="margin-top:24px"><a class="btn btn-primary btn-large" href="#download" data-dl-link>ICON_DL Download APK</a><a class="btn btn-glass btn-large" href="#features">Learn More ICON_ARROW</a></div>
+    <div class="hero-proof" id="heroStats"></div>
+  </div>
+  <div class="hero-art"><img src="assets/hero-robot.jpg" alt="HumiraAI assistant robot" width="1320" height="1030" fetchpriority="high"></div>
+</section>
+
+<section class="section sec" id="features">
+  <div class="section-heading reveal"><div class="eyebrow">What you can do</div><h2>One assistant.<br><span class="gradient-text">A universe of possibilities.</span></h2><p>Everything you need, brought together in one focused experience.</p></div>
+  <div class="feature-grid">
+    <article class="card reveal"><div class="feature-icon">ICON_bolt</div><h3>Ask anything</h3><p>Get help understanding ideas, solving problems and finding a clearer way forward.</p><span class="card-index">01 / THINK</span></article>
+    <article class="card reveal"><div class="feature-icon blue">ICON_file</div><h3>Create more</h3><p>Turn your thoughts into writing, plans, concepts and creative work.</p><span class="card-index">02 / CREATE</span></article>
+    <article class="card reveal"><div class="feature-icon cyan">ICON_mic</div><h3>Voice interaction</h3><p>Talk naturally — Bengali and English — with the voice features of your HumiraAI app.</p><span class="card-index">03 / SPEAK</span></article>
+    <article class="card reveal"><div class="feature-icon pink">ICON_apps</div><h3>Smart tools</h3><p>Useful assistant capabilities brought together in one streamlined workspace.</p><span class="card-index">04 / EXPLORE</span></article>
+    <article class="card reveal"><div class="feature-icon green">ICON_refresh</div><h3>Stay updated</h3><p>Check the latest app version and get update notices straight from the official source.</p><span class="card-index">05 / UPDATE</span></article>
+    <article class="card reveal"><div class="feature-icon gold">ICON_user</div><h3>Your account</h3><p>Log in with Email or Google and manage your profile, downloads and settings.</p><span class="card-index">06 / MANAGE</span></article>
+  </div>
+</section>
+
+<section class="section sec" id="download">
+  <div class="download-card reveal">
+    <div><div class="eyebrow">Get the app</div><h2>Your next idea<br>starts <span class="gradient-text">with HumiraAI.</span></h2><p>Download the official Android app and explore a smarter way to get things done.</p>
+      <div class="download-actions"><a class="btn btn-primary btn-large" id="downloadApk" href="#download">ICON_DL Download APK</a><span class="download-version" id="versionLabel">Checking latest release…</span></div>
+      <div id="siteNotice" style="margin-top:18px"></div></div>
+    <div><div class="phone-frame"><div class="phone-screen"><div class="phone-logo">H</div><div class="phone-title">Humira<span class="violet">AI</span></div><div class="phone-caption">YOUR SMART AI ASSISTANT</div><div class="phone-button">GET STARTED</div></div></div></div>
+  </div>
+</section>
+
+<section class="section sec" id="pricing">
+  <div class="section-heading reveal"><div class="eyebrow">Pricing</div><h2>Simple. <span class="gradient-text">Transparent.</span></h2><p>Start free. Premium is coming for people who want more.</p></div>
+  <div class="price-grid">
+    <article class="card price-card reveal"><h3>Free</h3><div class="price">৳0 <small>/ forever</small></div><ul><li>Core AI assistant</li><li>Account &amp; dashboard</li><li>Official updates</li></ul><button class="btn btn-glass" data-open-auth="register" style="width:100%">Get started</button></article>
+    <article class="card price-card pop reveal"><h3>Premium</h3><div class="price">Soon <small>/ coming</small></div><ul><li>Everything in Free</li><li>Priority features</li><li>Priority support</li></ul><a class="btn btn-primary" href="#contact" style="width:100%">Contact us</a></article>
+  </div>
+</section>
+
+<section class="section sec" id="about">
+  <div class="about reveal">
+    <div><div class="eyebrow">About us</div><h2>Technology that feels<br><span class="gradient-text">a step ahead.</span></h2>
+      <p>HumiraAI is a smart assistant built by <b id="devName">our team</b> to make everyday tasks easier — think, ask, create and get things done with a clean, modern experience in Bengali and English.</p>
+      <ul class="check-list"><li>A focused, easy-to-use experience</li><li>Account, downloads and update history in one place</li><li>Official release and maintenance notices</li></ul></div>
+    <div class="about-cards">
+      <div class="card"><div class="feature-icon">ICON_shield</div><h3>Secure sign-in</h3><p>Email &amp; Google login.</p></div>
+      <div class="card"><div class="feature-icon cyan">ICON_bolt</div><h3>Fast &amp; light</h3><p>Built to feel instant.</p></div>
+      <div class="card"><div class="feature-icon green">ICON_refresh</div><h3>Always current</h3><p>Version control and update notices.</p></div>
+      <div class="card"><div class="feature-icon gold">ICON_headset</div><h3>Real support</h3><p>Reach the team any time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section sec" id="contact">
+  <div class="contact-inner reveal">
+    <div><div class="eyebrow">Stay in the loop</div><h2>Have a question?<br><span class="gradient-text">Let's connect.</span></h2><p style="color:var(--muted)">Need help with your account, app download or an update? Send a message and it opens in your email app.</p></div>
+    <form id="contactForm"><input id="cName" placeholder="Your name" required><input id="cEmail" type="email" placeholder="Your email" required><textarea id="cMsg" rows="4" placeholder="How can we help?" required></textarea><button class="btn btn-primary" type="submit">Send message ICON_arrow</button></form>
+  </div>
+</section>
+</main>
+
+<div class="strip">
+  <div>ICON_bolt<span><b>Super Fast</b>Performance</span></div>
+  <div>ICON_shield<span><b>Secure</b>Sign-in</span></div>
+  <div>ICON_cloud<span><b>Auto Updates</b>Stay current</span></div>
+  <div>ICON_gem<span><b>Premium</b>Experience</span></div>
+  <div>ICON_headset<span><b>Support</b>Always here</span></div>
+</div>
+<footer class="footer"><a class="brand" href="#home"><span class="brand-mark">H</span><span>Humira<span class="violet">AI</span></span></a><span>© <span id="year"></span> HumiraAI. Smarter Today. Stronger Tomorrow.</span><div><a href="#about">About</a><a href="#contact">Support</a><button id="footerLogin">Account</button></div></footer>
+
+<script src="config.js"></script><script src="store.js"></script><script src="ui.js"></script><script src="site.js"></script>
+</body></html>

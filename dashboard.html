@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#06081a">
+<title>HumiraAI — User Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%236b35ff'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial' font-style='italic'%3EH%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body><div class="ambient ambient-a"></div>
+<div class="loading" id="boot">Loading your dashboard…</div>
+<div class="app" id="app" hidden>
+  <aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-mark">H</span><span>Humira<span class="violet">AI</span></span></a><div id="nav" class="stack" style="gap:6px"></div><div class="side-gap"></div><a class="nav-item" href="index.html" id="siteLink"></a><button class="nav-item" id="logout"></button></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="page-top"><button class="menu-btn" id="sbBtn" aria-label="Menu"></button><h1 id="title">Dashboard</h1><div class="who" id="who"></div></div>
+    <div id="notices"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<script src="config.js"></script><script src="store.js"></script><script src="ui.js"></script><script src="dashboard.js"></script>
+</body></html>
