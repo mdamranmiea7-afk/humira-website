@@ -8,7 +8,7 @@ window.HUMIRA_CONFIG = {
   WORKER_URL: "https://humira-api.mdamranmiea7.workers.dev",
 
   // SUPABASE_URL শুধু GitHub-লগইনের রিডাইরেক্টে লাগে; বাকি সব কিছু Worker দিয়ে যায়। PUBLISHABLE_KEY রেফারেন্স হিসেবে রাখা।
-  SUPABASE_URL: "https://tcbdkxspdlwmbmmjzvww.supabase.co",
+  SUPABASE_URL: "https://tcbdkxspdlwmbmmjzvwv.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_d6uky7MO7N_z3BG-PqiI7A_L9vryeTc",
 
   SITE_URL: "https://mdamranmiea7-afk.github.io/humira-website/",
