@@ -1,35 +1,18 @@
 /* ============================================================
-   HumiraAI — সাইট কনফিগারেশন (শুধু এই ফাইলটাই এডিট করলে হবে)
-   এখানে কোনো সিক্রেট/প্রাইভেট কী বসাবেন না।
+   HumiraAI — সংযোগ কনফিগ (Phase 2)
+   এখানে শুধু পাবলিক মান আছে। কোনো সিক্রেট/সার্ভিস-রোল কী এখানে বসাবেন না।
+   (SUPABASE_SERVICE_ROLE_KEY ও ADMIN_EMAILS থাকে শুধু Cloudflare Worker-এ।)
    ============================================================ */
-window.HUMIRAAI_CONFIG = {
-  BRAND: "HumiraAI",
-  TAGLINE: "Your Smart AI Assistant",
-  DEVELOPER: "ইমরান ভাই",                 // About Us সেকশনে দেখাবে
-  SUPPORT_EMAIL: "support@humiraai.com",  // নিজের ইমেইল দিন
+window.HUMIRA_CONFIG = {
+  // ওয়েবসাইট যা কিছু করে, সব এই Worker দিয়ে যায় (Supabase-এ সরাসরি যায় না)
+  WORKER_URL: "https://humira-api.mdamranmiea7.workers.dev",
 
-  // সরাসরি APK লিংক (GitHub Releases / Google Drive direct link)।
-  // অ্যাডমিন প্যানেল থেকে নতুন ভার্সন পাবলিশ করলে সেটাই আগে ব্যবহার হবে।
-  APK_DOWNLOAD_URL: "",
+  // SUPABASE_URL শুধু GitHub-লগইনের রিডাইরেক্টে লাগে; বাকি সব কিছু Worker দিয়ে যায়। PUBLISHABLE_KEY রেফারেন্স হিসেবে রাখা।
+  SUPABASE_URL: "https://tcbdkxspdlwmbmmjzvwv.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_d6uky7MO7N_z3BG-PqiI7A_L9vryeTc",
 
-  // হোমপেজের তিনটা ছোট বক্স। সত্যি সংখ্যা না থাকলে এভাবেই রাখুন।
-  STATS: [
-    { value: "AI",  label: "Smart assistance" },
-    { value: "24/7", label: "Always available" },
-    { value: "∞",   label: "Possibilities" }
-  ],
+  SITE_URL: "https://mdamranmiea7-afk.github.io/humira-website/",
 
-  // এই ইমেইলগুলো অ্যাডমিন প্যানেলে ঢুকতে পারবে (Firebase মোডে Google দিয়ে লগইন করতে হবে)।
-  // ডেমো মোডে: সবচেয়ে প্রথম যে অ্যাকাউন্ট খুলবে সে-ই অ্যাডমিন।
-  ADMIN_EMAILS: [],
-
-  // ---- Firebase (রিয়েল Google/Gmail লগইন + সবার জন্য শেয়ার্ড ডাটা) ----
-  // না বসালে সাইট "ডেমো মোডে" চলবে (ডাটা শুধু ওই ব্রাউজারে সেভ হয়)।
-  // সেটআপ: README.md দেখুন।
-  FIREBASE: {
-    apiKey: "YOUR_FIREBASE_WEB_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_FIREBASE_PROJECT_ID",
-    appId: "YOUR_FIREBASE_WEB_APP_ID"
-  }
+  SITE_VERSION: "2.0.0",                 // লগইন স্ক্রিনের উপরের ডানের ব্যাজ
+  SUPPORT_EMAIL: "support@humiraai.com"  // লগইন স্ক্রিনের "Contact support" — নিজের ইমেইল দিন
 };
