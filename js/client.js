@@ -1,11 +1,14 @@
 /* Worker API ক্লায়েন্ট (পাবলিক সাইট + অ্যাডমিন পেজ শেয়ার করে) */
 (function () {
   const base = String((window.HUMIRA_CONFIG || {}).WORKER_URL || "").replace(/\/+$/, "");
-  const KEY = "humira_admin_session_v1";
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-  const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
-  const wipe = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
-  let mem = read();   // localStorage না চললে এই ট্যাবে মেমরিতে থাকবে
+  const KEY = "humira_session_v2";
+  // "Remember me" টিক থাকলে localStorage (ব্রাউজার বন্ধ করলেও থাকে), না থাকলে sessionStorage (ট্যাব বন্ধ = লগআউট)
+  let where = "local";
+  const st = w => { try { return w === "session" ? sessionStorage : localStorage; } catch (e) { return null; } };
+  const read = () => { for (const w of ["local", "session"]) { try { const v = JSON.parse(st(w).getItem(KEY)); if (v) { where = w; return v; } } catch (e) {} } return null; };
+  const write = s => { try { st(where).setItem(KEY, JSON.stringify(s)); st(where === "local" ? "session" : "local").removeItem(KEY); } catch (e) {} };
+  const wipe = () => { for (const w of ["local", "session"]) { try { st(w).removeItem(KEY); } catch (e) {} } };
+  let mem = read();   // storage না চললে এই ট্যাবে মেমরিতে থাকবে
 
   async function raw(path, { method = "GET", body, token, timeout = 15000 } = {}) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
@@ -24,7 +27,8 @@
       throw e;
     } finally { clearTimeout(t); }
   }
-  const setSession = s => { mem = { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user }; write(mem); };
+  // fresh = নতুন সাইন-ইন (remember টিক অনুযায়ী স্টোর বাছাই); refresh হলে আগের স্টোরেই থাকে
+  const setSession = (s, fresh) => { if (fresh) where = api.remember ? "local" : "session"; mem = { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user || null }; write(mem); return mem; };
   async function refresh() {
     try { setSession(await raw("/api/auth/refresh", { method: "POST", body: { refreshToken: mem.refreshToken } })); }
     catch (e) { if (e.status === 401 || e.status === 403) { mem = null; wipe(); } throw e; }
@@ -37,11 +41,28 @@
       await refresh(); return raw(path, { ...opt, token: mem.accessToken });
     }
   }
+  const signIn = async (path, body) => setSession(await raw(path, { method: "POST", body, timeout: 20000 }), true);
 
-  window.HApi = {
-    publicConfig: () => raw("/api/public/config", { timeout: 8000 }),
+  const api = window.HApi = {
+    remember: true,
+    // ---- সাইন-ইন/সাইন-আপ (সব Worker দিয়ে) ----
+    signInGoogle: idToken => signIn("/api/auth/google", { idToken }),
+    login: (email, password) => signIn("/api/auth/login", { email, password }),
+    async signup(name, email, password) {   // { needsConfirm:true } অথবা সরাসরি সেশন
+      const r = await raw("/api/auth/signup", { method: "POST", body: { name, email, password }, timeout: 20000 });
+      if (r && r.accessToken) { setSession(r, true); return { ok: true }; }
+      return { needsConfirm: true };
+    },
+    recover: email => raw("/api/auth/recover", { method: "POST", body: { email } }),
+    phoneSend: phone => raw("/api/auth/phone/send", { method: "POST", body: { phone }, timeout: 20000 }),
+    phoneVerify: (phone, code) => signIn("/api/auth/phone/verify", { phone, code }),
+    // GitHub/Google-redirect বা পাসওয়ার্ড-রিসেট লিংক থেকে ফেরা টোকেন গ্রহণ
+    adoptSession(accessToken, refreshToken) { api.remember = true; setSession({ accessToken, refreshToken, user: null }, true); },
+    setPassword: password => authed("/api/auth/password", { method: "PUT", body: { password } }),
+    // ---- লগইন-পরবর্তী ----
+    me: () => authed("/api/auth/user"),
+    siteConfig: () => authed("/api/site/config"),
     countDownload: id => raw("/api/public/download", { method: "POST", body: { id }, timeout: 5000 }).catch(() => {}),
-    async signInGoogle(idToken) { setSession(await raw("/api/auth/google", { method: "POST", body: { idToken } })); },
     get: p => authed(p), post: (p, b) => authed(p, { method: "POST", body: b || {} }),
     put: (p, b) => authed(p, { method: "PUT", body: b || {} }), del: p => authed(p, { method: "DELETE" }),
     signedIn: () => !!mem, user: () => mem && mem.user,

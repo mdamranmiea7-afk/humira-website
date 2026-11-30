@@ -1,0 +1,198 @@
+/* ============================================================
+   HumiraAI — নিয়ন 3D লগইন স্ক্রিন (index ও admin দুই পেজে একই)
+   নিয়ন প্যালেট: সায়ান #35d6ff → ভায়োলেট #7b4dff → ম্যাজেন্টা #e04cff, গাঢ় স্পেস-ব্লু বেস
+   ============================================================ */
+.lg-root{--cy:#35d6ff;--vi:#7b4dff;--mg:#e04cff;--neon:linear-gradient(90deg,#35d6ff,#7b4dff 55%,#e04cff);
+  position:fixed;inset:0;z-index:200;overflow-y:auto;overflow-x:hidden;background:#04051a;color:#fff;-webkit-overflow-scrolling:touch}
+.lg-root[hidden]{display:none!important}
+body.lg-locked{overflow:hidden}
+.lg-root *{box-sizing:border-box}
+.lg-root [hidden]{display:none!important}
+
+/* ---------- দৃশ্য (পেছনের মহাকাশ) ---------- */
+.lg-scene{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;
+  background:
+   radial-gradient(760px 520px at 6% 10%,rgba(224,76,255,.38),transparent 62%),
+   radial-gradient(860px 640px at 98% 28%,rgba(40,110,255,.38),transparent 62%),
+   radial-gradient(1000px 720px at 50% 108%,rgba(110,60,255,.42),transparent 62%),
+   linear-gradient(#04041c,#070a32 55%,#0b0636)}
+.lg-star{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:twk 3.4s ease-in-out infinite}
+@keyframes twk{50%{opacity:1;transform:scale(1.5)}0%,100%{opacity:.18}}
+.lg-planet{position:absolute;border-radius:50%}
+.pl-a{right:-170px;top:24%;width:460px;height:460px;background:radial-gradient(circle at 28% 30%,#6f8bff,#2d3bb0 42%,#0a0d45 74%);box-shadow:inset -50px -34px 90px rgba(0,0,10,.75),0 0 70px rgba(90,110,255,.5)}
+.pl-a::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px solid rgba(150,160,255,.25);transform:rotateX(74deg) rotateZ(-14deg);box-shadow:0 0 22px rgba(120,130,255,.4)}
+.pl-b{right:calc(50% - 560px);bottom:22%;width:130px;height:130px;background:radial-gradient(circle at 30% 28%,#4a3a7a,#1a1340 55%,#07061c);box-shadow:inset -18px -14px 34px rgba(0,0,0,.8),0 0 28px rgba(140,90,255,.5)}
+.lg-ast{position:absolute;left:3%;top:36%;width:56px;height:46px;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:radial-gradient(circle at 30% 30%,#4b3a78,#120d30);box-shadow:0 0 16px rgba(160,100,255,.55);animation:fl 7s ease-in-out infinite}
+.lg-cube{position:absolute;left:6%;top:15%;width:92px;height:92px;border-radius:20px;display:grid;place-items:center;font:italic 700 50px 'Space Grotesk',sans-serif;
+  background:linear-gradient(145deg,rgba(170,140,255,.5),rgba(40,30,150,.35));border:1.5px solid rgba(200,180,255,.75);
+  box-shadow:0 0 34px rgba(140,100,255,.65),inset 0 0 22px rgba(210,190,255,.4),10px 12px 0 -2px rgba(70,40,170,.55);
+  transform:perspective(600px) rotateX(16deg) rotateY(-26deg);animation:cube 9s ease-in-out infinite}
+.lg-cube b{background:linear-gradient(#fff,#b9a5ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #b08cff)}
+@keyframes cube{50%{transform:perspective(600px) rotateX(8deg) rotateY(-8deg) translateY(-16px)}}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+.lg-mtn{position:absolute;bottom:0;background:linear-gradient(180deg,#1a1050,#06051c);filter:drop-shadow(0 -2px 10px rgba(140,90,255,.7))}
+.mt-l{left:-40px;width:520px;height:230px;clip-path:polygon(0 100%,0 46%,14% 30%,22% 44%,36% 8%,48% 42%,60% 28%,78% 70%,100% 100%)}
+.mt-r{right:-40px;width:520px;height:250px;clip-path:polygon(0 100%,18% 62%,34% 74%,52% 24%,64% 50%,78% 18%,90% 44%,100% 38%,100% 100%)}
+
+/* ---------- রোবট ও হলোগ্রাম (আপনার হিরো ছবি, কিনারা ফেড করা) ---------- */
+.lg-robot{--rb:min(780px,98vw);position:absolute;top:2.5vh;left:50%;width:var(--rb);aspect-ratio:1320/760;transform:translateX(-50%);z-index:1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 54% 60% at 50% 42%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 54% 60% at 50% 42%,#000 52%,transparent 100%);
+  animation:robot 6s ease-in-out infinite}
+.lg-robot img{width:100%;height:100%;object-fit:cover;filter:saturate(1.15) contrast(1.05) drop-shadow(0 0 30px rgba(90,110,255,.5))}
+@keyframes robot{50%{transform:translateX(-50%) translateY(-10px)}}
+
+/* ---------- ওপরের বার: ভাষা + ভার্সন ---------- */
+.lg-top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px;z-index:5;pointer-events:none}
+.lg-top>*{pointer-events:auto}
+.lg-pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:99px;font:600 13.5px 'DM Sans',sans-serif;color:#fff;cursor:pointer;
+  background:rgba(14,16,70,.62);border:1px solid rgba(150,140,255,.55);backdrop-filter:blur(10px);box-shadow:0 0 16px rgba(110,90,255,.35);transition:.2s}
+button.lg-pill:hover{border-color:var(--cy);box-shadow:0 0 22px rgba(53,214,255,.55)}
+.lg-ver{cursor:default}.lg-ver i{width:8px;height:8px;border-radius:50%;background:#35f08a;box-shadow:0 0 10px #35f08a;animation:pl 2s infinite}
+.lg-lang{position:relative}
+.lg-lang ul{position:absolute;top:44px;left:0;min-width:150px;margin:0;padding:6px;list-style:none;border-radius:14px;background:rgba(12,14,60,.96);border:1px solid rgba(150,140,255,.5);box-shadow:0 14px 40px #000a,0 0 24px rgba(110,90,255,.4);backdrop-filter:blur(14px);animation:pop .15s ease-out}
+.lg-lang li button{width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:#fff;border-radius:9px;font:500 14px 'DM Sans','Hind Siliguri',sans-serif;cursor:pointer}
+.lg-lang li button:hover,.lg-lang li button.on{background:rgba(123,77,255,.35)}
+
+/* ---------- দুই পাশের ফিচার ব্যাজ (বড় স্ক্রিনে) ---------- */
+.lg-badges{position:fixed;top:50%;z-index:2;display:none;flex-direction:column;gap:18px;transform:translateY(-34%)}
+.lg-badges.l{left:clamp(14px,3.2vw,60px)}.lg-badges.r{right:clamp(14px,3.2vw,60px)}
+.lg-badge{width:108px;padding:16px 8px 12px;text-align:center;border-radius:22px;font:600 12px/1.25 'DM Sans',sans-serif;
+  background:linear-gradient(160deg,rgba(40,34,140,.7),rgba(10,12,56,.8));border:1.5px solid rgba(140,130,255,.65);backdrop-filter:blur(8px);
+  box-shadow:0 0 24px rgba(110,90,255,.5),inset 0 0 16px rgba(130,110,255,.25);animation:fl 6s ease-in-out infinite}
+.lg-badge:nth-child(2){animation-delay:-2s}.lg-badge:nth-child(3){animation-delay:-4s}
+.lg-badge svg{display:block;width:30px;height:30px;margin:0 auto 7px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px currentColor)}
+.lg-badge.gold{color:#ffc94d}.lg-badge.amb{color:#ffb347}.lg-badge.grn{color:#35f08a}.lg-badge.blu{color:#58a6ff}
+.lg-badge span{color:#fff}
+@media (min-width:1080px){.lg-badges{display:flex}}
+
+/* ---------- মঞ্চ + কার্ড ---------- */
+.lg-stage{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;min-height:100%;
+  padding:calc(min(780px,98vw)*.255 + 2.5vh) 16px 40px}
+.lg-card{position:relative;width:min(468px,100%);padding:22px 26px 24px;border-radius:30px;border:2px solid transparent;transition:transform .25s ease-out;transform-style:preserve-3d;
+  background:linear-gradient(160deg,rgba(30,24,110,.84),rgba(7,9,44,.9)) padding-box,linear-gradient(135deg,#35d6ff,#7b4dff 48%,#e04cff) border-box;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 0 44px rgba(110,70,255,.5),0 0 90px rgba(53,214,255,.18),0 36px 80px rgba(0,0,0,.65),inset 0 0 40px rgba(110,90,255,.18);animation:cardGlow 4.5s ease-in-out infinite}
+@keyframes cardGlow{50%{box-shadow:0 0 62px rgba(130,80,255,.7),0 0 110px rgba(53,214,255,.28),0 36px 80px rgba(0,0,0,.65),inset 0 0 48px rgba(120,100,255,.26)}}
+.lg-card.flash{animation:cardFlash .9s ease-out}
+@keyframes cardFlash{0%{box-shadow:0 0 120px 20px rgba(53,240,255,.95),0 0 60px rgba(224,76,255,.9)}100%{}}
+
+.lg-logo{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:12px}
+.lg-logo-row{display:flex;align-items:center;gap:12px}
+.lg-mark{display:grid;place-items:center;width:58px;height:58px;border-radius:17px;font:italic 700 36px 'Space Grotesk',sans-serif;color:#fff;
+  background:linear-gradient(140deg,#35d6ff,#6b35ff 52%,#ed4cff);box-shadow:0 0 28px rgba(123,77,255,.85),inset 0 0 14px rgba(255,255,255,.5),0 8px 0 -3px rgba(60,30,160,.6)}
+.lg-name{font:700 38px/1 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.lg-name b{background:linear-gradient(90deg,#9a6bff,#e04cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(200,80,255,.7))}
+.lg-tag{font:500 13.5px 'DM Sans',sans-serif;color:#d6d8ff;letter-spacing:.05em}
+
+/* ট্যাব */
+.lg-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:18px;margin-bottom:12px;border:1.5px solid transparent;
+  background:linear-gradient(rgba(10,12,58,.9),rgba(10,12,58,.9)) padding-box,linear-gradient(90deg,#35d6ff,#7b4dff,#e04cff) border-box;box-shadow:0 0 20px rgba(110,90,255,.35)}
+.lg-glider{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:14px;background:linear-gradient(90deg,#4a5bff,#8a4dff 60%,#c04cff);
+  box-shadow:0 0 22px rgba(130,80,255,.9),inset 0 0 10px rgba(255,255,255,.35);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.lg-tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border:0;background:none;color:#cfd2ff;font:600 14px 'DM Sans','Hind Siliguri',sans-serif;cursor:pointer;border-radius:14px;transition:color .2s}
+.lg-tab.on{color:#fff}.lg-tab:hover{color:#fff}
+.lg-tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.lg-h{text-align:center;margin:4px 0 14px}
+.lg-h h2{font:700 22px 'Space Grotesk','Hind Siliguri',sans-serif;letter-spacing:-.01em}
+.lg-h p{margin:4px 0 0;color:#c9ccf5;font:400 13.5px/1.4 'DM Sans','Hind Siliguri',sans-serif}
+
+.lg-notice{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:14px;font:500 13.5px/1.45 'DM Sans','Hind Siliguri',sans-serif;border:1px solid;animation:pop .2s ease-out}
+.lg-notice.error{color:#ffb3c0;background:rgba(255,80,110,.12);border-color:rgba(255,107,129,.55);box-shadow:0 0 18px rgba(255,80,110,.25)}
+.lg-notice.ok{color:#a8ffd2;background:rgba(53,240,138,.1);border-color:rgba(53,240,138,.5)}
+.lg-notice.info{color:#cfe0ff;background:rgba(80,130,255,.12);border-color:rgba(100,150,255,.5)}
+.lg-notice button{margin-left:auto;flex:none;padding:3px 11px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+
+/* ---------- নিয়ন বাটন ---------- */
+.lg-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;padding:0 18px;border-radius:16px;cursor:pointer;
+  font:700 15px 'DM Sans','Hind Siliguri',sans-serif;color:#fff;border:2px solid transparent;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(rgba(12,14,66,.92),rgba(12,14,66,.92)) padding-box,linear-gradient(90deg,#35d6ff,#7b4dff 55%,#e04cff) border-box;
+  box-shadow:0 0 18px rgba(90,110,255,.45),inset 0 0 14px rgba(120,90,255,.25);transition:transform .18s,box-shadow .25s,filter .2s}
+.lg-btn::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s}
+.lg-btn:hover::before{left:130%}
+.lg-btn:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(120,110,255,.85),0 0 60px rgba(53,214,255,.35),inset 0 0 18px rgba(140,110,255,.4)}
+.lg-btn:active{transform:translateY(0) scale(.97)}
+.lg-btn.glow{animation:btnPulse .7s ease-out}
+@keyframes btnPulse{0%{box-shadow:0 0 0 0 rgba(53,214,255,.95),0 0 40px rgba(224,76,255,.9)}100%{box-shadow:0 0 0 22px rgba(53,214,255,0),0 0 18px rgba(90,110,255,.45)}}
+.lg-btn.primary{background:linear-gradient(90deg,#1fd0ff,#6d4dff 55%,#e04cff);border-color:rgba(255,255,255,.28);box-shadow:0 0 26px rgba(120,90,255,.8),0 8px 0 -3px rgba(70,30,170,.55),inset 0 0 14px rgba(255,255,255,.3);height:48px;font-size:16px}
+.lg-btn.primary:hover{box-shadow:0 0 44px rgba(150,90,255,1),0 0 80px rgba(53,214,255,.5),0 8px 0 -3px rgba(70,30,170,.55),inset 0 0 18px rgba(255,255,255,.4)}
+.lg-btn.sm{height:42px;font-size:13.5px;border-radius:14px;gap:8px}
+.lg-btn:disabled{opacity:.6;cursor:wait;transform:none}
+.lg-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lg-btn svg.fill{fill:currentColor;stroke:none}
+.lg-btn .grow{flex:1;text-align:center}
+.rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(120,220,255,.7) 40%,transparent 70%);pointer-events:none;animation:rip .65s ease-out forwards}
+@keyframes rip{to{transform:scale(26);opacity:0}}
+
+/* Google: আসল GSI বাটন স্বচ্ছভাবে ওপরে বসানো (ক্লিক সেখানেই ধরে), নিচে নিয়ন ডিজাইন */
+.lg-google{position:relative;height:48px}
+.lg-google .lg-btn{height:100%;pointer-events:none}
+.lg-google.nofb .lg-btn{pointer-events:auto}
+.g-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.012;overflow:hidden;z-index:2}
+.g-ov>div{transform:scale(1.4,1.35)}
+.lg-google:hover .lg-btn{transform:translateY(-2px);box-shadow:0 0 30px rgba(120,110,255,.85),0 0 60px rgba(53,214,255,.35),inset 0 0 18px rgba(140,110,255,.4)}
+.lg-google:hover .lg-btn::before{left:130%}
+
+.lg-or{display:flex;align-items:center;gap:14px;margin:10px 0;color:#c8caf5;font:500 13px 'DM Sans','Hind Siliguri',sans-serif}
+.lg-or::before,.lg-or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(150,140,255,.6),transparent)}
+
+/* ---------- ইনপুট ---------- */
+.lg-field{position:relative;margin-bottom:10px}
+.lg-field>svg{position:absolute;left:15px;top:50%;width:19px;height:19px;transform:translateY(-50%);fill:none;stroke:#a98bff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 0 5px rgba(160,120,255,.7))}
+.lg-field input{width:100%;height:46px;padding:0 46px 0 46px;border-radius:15px;outline:0;color:#fff;font:400 15px 'DM Sans','Hind Siliguri',sans-serif;
+  background:rgba(22,20,92,.62);border:1.5px solid rgba(130,120,255,.4);box-shadow:inset 0 0 14px rgba(90,70,200,.22);transition:.2s}
+.lg-field input::placeholder{color:#9b9fd6}
+.lg-field input:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(53,214,255,.18),0 0 22px rgba(53,214,255,.5),inset 0 0 14px rgba(90,70,200,.22)}
+.lg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:#b9a5ff;cursor:pointer;border-radius:10px}
+.lg-eye:hover{color:#fff;background:rgba(150,120,255,.2)}
+.lg-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lg-hint{margin:-4px 2px 10px;color:#a9acdd;font:400 12.5px 'DM Sans','Hind Siliguri',sans-serif}
+
+.lg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 14px;font:500 13px 'DM Sans','Hind Siliguri',sans-serif}
+.lg-check{display:inline-flex;align-items:center;gap:9px;cursor:pointer;color:#e1e3ff;user-select:none}
+.lg-check input{position:absolute;opacity:0;width:0;height:0}
+.lg-check i{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#35a8ff,#6d4dff);box-shadow:0 0 12px rgba(80,140,255,.8);transition:.2s}
+.lg-check i svg{width:13px;height:13px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:.15s}
+.lg-check input:not(:checked)+i{background:rgba(20,20,90,.8);box-shadow:inset 0 0 0 1.5px rgba(150,140,255,.6)}
+.lg-check input:not(:checked)+i svg{opacity:0;transform:scale(.4)}
+.lg-check input:focus-visible+i{outline:2px solid var(--cy);outline-offset:2px}
+.lg-link{border:0;background:none;padding:0;font:600 13px 'DM Sans','Hind Siliguri',sans-serif;color:#d46bff;cursor:pointer;text-shadow:0 0 12px rgba(212,107,255,.6)}
+.lg-link:hover{color:#f3a6ff;text-decoration:underline}
+.lg-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.lg-foot{margin-top:12px;text-align:center;color:#d8daff;font:400 13.5px 'DM Sans','Hind Siliguri',sans-serif}
+.lg-foot .lg-link{font-size:13.5px}
+
+/* More + সাব-ভিউ */
+.lg-list{display:grid;gap:10px}
+.lg-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 15px;border-radius:16px;cursor:pointer;color:#fff;border:1.5px solid rgba(130,120,255,.45);background:rgba(22,20,92,.55);transition:.2s;text-decoration:none;font-family:'DM Sans','Hind Siliguri',sans-serif}
+.lg-opt:hover{transform:translateX(3px);border-color:var(--cy);box-shadow:0 0 22px rgba(53,214,255,.4)}
+.lg-opt svg{width:24px;height:24px;flex:none;fill:none;stroke:#b79bff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(160,120,255,.8))}
+.lg-opt b{display:block;font-size:14.5px}.lg-opt small{display:block;color:#b7bae8;font-size:12.5px;margin-top:1px}
+.lg-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;padding:6px 12px 6px 8px;border-radius:99px;border:1px solid rgba(150,140,255,.5);background:rgba(20,20,90,.6);color:#d9dcff;font:600 13px 'DM Sans','Hind Siliguri',sans-serif;cursor:pointer}
+.lg-back:hover{border-color:var(--cy);color:#fff}
+.lg-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg-site{display:block;margin:14px auto 0;text-align:center;color:#aab;font:500 13px 'DM Sans',sans-serif;text-decoration:none}.lg-site:hover{color:#fff}
+
+/* ---------- নিচের প্ল্যাটফর্ম রিং ---------- */
+.lg-platform{position:relative;width:min(700px,100%);height:150px;margin-top:-52px;z-index:-1;pointer-events:none;perspective:700px}
+.lg-ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%) rotateX(72deg)}
+.lg-ring.a{width:92%;height:560px;border:3px solid rgba(53,214,255,.9);box-shadow:0 0 30px rgba(53,214,255,.9),inset 0 0 30px rgba(53,214,255,.5)}
+.lg-ring.b{width:72%;height:440px;border:3px solid rgba(123,77,255,.95);box-shadow:0 0 34px rgba(123,77,255,1),inset 0 0 28px rgba(123,77,255,.6)}
+.lg-ring.c{width:96%;height:590px;border:2px dashed rgba(224,76,255,.8);animation:spin 18s linear infinite;box-shadow:0 0 22px rgba(224,76,255,.6)}
+.lg-glowdisk{position:absolute;left:50%;top:50%;width:80%;height:300px;border-radius:50%;transform:translate(-50%,-50%) rotateX(72deg);background:radial-gradient(circle,rgba(80,120,255,.7),rgba(110,60,255,.3) 50%,transparent 72%)}
+@keyframes spin{to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}
+
+.lg-spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ---------- মোবাইল ---------- */
+@media (max-width:520px){
+  .lg-card{padding:18px 16px 20px;border-radius:26px}
+  .lg-name{font-size:32px}.lg-mark{width:50px;height:50px;font-size:30px;border-radius:15px}
+  .lg-pill{height:34px;padding:0 12px;font-size:12.5px}
+  .lg-cube,.lg-ast,.pl-b{display:none}
+  .lg-stage{padding-bottom:30px}
+  .lg-btn.sm{font-size:12.5px;padding:0 8px}
+  .lg-tab{gap:5px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.lg-root *{animation:none!important;transition:none!important}}

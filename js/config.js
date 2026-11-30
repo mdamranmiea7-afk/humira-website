@@ -7,9 +7,12 @@ window.HUMIRA_CONFIG = {
   // ওয়েবসাইট যা কিছু করে, সব এই Worker দিয়ে যায় (Supabase-এ সরাসরি যায় না)
   WORKER_URL: "https://humira-api.mdamranmiea7.workers.dev",
 
-  // রেফারেন্সের জন্য রাখা — বর্তমান ওয়েবসাইট কোড এগুলো সরাসরি ব্যবহার করে না।
+  // SUPABASE_URL শুধু GitHub-লগইনের রিডাইরেক্টে লাগে; বাকি সব কিছু Worker দিয়ে যায়। PUBLISHABLE_KEY রেফারেন্স হিসেবে রাখা।
   SUPABASE_URL: "https://tcbdkxspdlwmbmmjzvww.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_d6uky7MO7N_z3BG-PqiI7A_L9vryeTc",
 
-  SITE_URL: "https://mdamranmiea7-afk.github.io/humira-website/"
+  SITE_URL: "https://mdamranmiea7-afk.github.io/humira-website/",
+
+  SITE_VERSION: "2.0.0",                 // লগইন স্ক্রিনের উপরের ডানের ব্যাজ
+  SUPPORT_EMAIL: "support@humiraai.com"  // লগইন স্ক্রিনের "Contact support" — নিজের ইমেইল দিন
 };

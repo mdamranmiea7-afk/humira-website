@@ -40,52 +40,29 @@
   });
   $("#reload").onclick = () => route();
 
-  /* ---------- সাইন-ইন (Google) ---------- */
-  const gMsg = (t, ok) => { const e = $("#gMsg"); e.textContent = t || ""; e.className = "gmsg" + (ok ? " ok" : ""); };
-  let gsiReady = false;
-  function loadGsi() {
-    return new Promise((res, rej) => {
-      if (window.google && google.accounts && google.accounts.id) return res();
-      const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
-      s.onload = res; s.onerror = () => rej(new Error("Could not load Google sign-in (check your internet / ad-blocker)."));
-      document.head.appendChild(s);
-    });
-  }
-  async function showGate(text) {
-    $("#app").hidden = true; $("#gate").hidden = false; $("#gateActions").innerHTML = ""; gMsg("");
-    if (text) $("#gateText").textContent = text;
-    try {
-      await loadGsi();
-      if (!gsiReady) { google.accounts.id.initialize({ client_id: window.GOOGLE_CONFIG.CLIENT_ID, callback: onCred, auto_select: false }); gsiReady = true; }
-      $("#gBtn").innerHTML = "";
-      google.accounts.id.renderButton($("#gBtn"), { theme: "filled_black", size: "large", shape: "pill", text: "signin_with", width: 280 });
-    } catch (e) { gMsg(e.message); }
-  }
-  async function onCred(r) {
-    gMsg("Signing in…", true);
-    try { await HApi.signInGoogle(r.credential); await verify(); }
-    catch (e) { gMsg(e.status === 403 ? "This account is blocked." : "Sign-in failed: " + errText(e)); }
+  /* ---------- সাইন-ইন (index-এর মতো একই নিয়ন লগইন UI) ---------- */
+  const gate = $("#gate");
+  function showGate(opts) {
+    $("#app").hidden = true;
+    Login.mount(gate, Object.assign({ onSuccess: verify, back: { href: "index.html", label: "← Back to website" } }, opts || {}));
   }
   async function verify() {
     try { await HApi.get("/api/admin/me"); }
     catch (e) {
       if (e.status === 403) {
-        const u = HApi.user();
-        $("#app").hidden = true; $("#gate").hidden = false; $("#gBtn").innerHTML = "";
-        $("#gateText").textContent = "Access denied.";
-        gMsg(`${u && u.email ? u.email : "This Google account"} is not an admin account.`);
-        $("#gateActions").innerHTML = `<button class="btn btn-glass btn-sm" id="gOut">Sign out &amp; try another account</button>`;
-        $("#gOut").onclick = async () => { await HApi.signOut(); location.reload(); };
-        return;
+        if (/blocked/.test(e.message)) { await HApi.signOut(); return showGate({ notice: { type: "error", text: Login.t("blocked") } }); }
+        let who = ""; try { const r = await HApi.me(); who = r.user.email || r.user.phone || ""; } catch (_) {}
+        await HApi.signOut();
+        return showGate({ notice: { type: "error", text: (who ? who : "This account") + " is not the admin account. Sign in with the admin email using Google or GitHub." } });
       }
-      if (e.status === 401) return showGate("Your session ended. Please sign in again.");
-      $("#app").hidden = true; $("#gate").hidden = false; $("#gBtn").innerHTML = "";
-      gMsg(errText(e)); $("#gateActions").innerHTML = `<button class="btn btn-primary btn-sm" id="gRetry">Retry</button>`; $("#gRetry").onclick = verify;
-      return;
+      if (e.status === 401) { await HApi.signOut(); return showGate({ notice: { type: "info", text: "Please sign in again." } }); }
+      return showGate({ notice: { type: "error", text: errText(e), action: { label: "Retry", fn: verify } } });
     }
-    $("#gate").hidden = true; $("#app").hidden = false;
+    gate.hidden = true; gate.innerHTML = ""; document.body.classList.remove("lg-locked"); $("#app").hidden = false;
     const u = HApi.user() || {};
-    $("#me").innerHTML = `<span class="av">${esc(initials(u.email))}</span><div><b>Admin</b><small>${esc(u.email || "")}</small></div>`;
+    let me = {}; try { me = (await HApi.me()).user || {}; } catch (_) {}
+    const email = me.email || u.email || "";
+    $("#me").innerHTML = `<span class="av">${esc(initials(email))}</span><div><b>Admin</b><small>${esc(email)}</small></div>`;
     route();
   }
   async function signOut() { await HApi.signOut(); location.hash = ""; location.reload(); }
@@ -106,7 +83,7 @@
     try { await fn(); }
     catch (e) {
       if (my !== seq) return;
-      if (e.status === 401) return showGate("Your session ended. Please sign in again.");
+      if (e.status === 401) return showGate({ notice: { type: "info", text: "Your session ended. Please sign in again." } });
       box.innerHTML = `<div class="errbox"><b>Could not load this page</b>${esc(errText(e))}<br><br><button class="btn btn-primary btn-sm" id="retry">Retry</button></div>`;
       $("#retry").onclick = route;
     }
@@ -310,5 +287,8 @@
   }
 
   /* ---------- শুরু ---------- */
-  if (HApi.signedIn()) verify(); else showGate();
+  const hh = Login.consumeHash();   // GitHub-লগইন থেকে ফেরা
+  if (hh && hh.recovery) showGate({ startView: "newpass" });
+  else if (hh && hh.error) showGate({ notice: { type: "error", text: hh.error } });
+  else if (HApi.signedIn()) verify(); else showGate();
 })();

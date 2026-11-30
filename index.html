@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/login.css">
 </head>
 <body>
 
@@ -42,6 +43,11 @@
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
 </defs></svg>
 
+<!-- ============ বাধ্যতামূলক লগইন গেট: লগইন না হলে সাইট দেখাই যায় না ============ -->
+<div id="gate" class="lg-root" hidden></div>
+
+<!-- ============ আসল সাইট (লগইন সফল হলেই #site দেখায়) ============ -->
+<div id="site" hidden>
 <div class="bg-orb orb-a"></div><div class="bg-orb orb-b"></div><div class="bg-grid"></div>
 
 <!-- ============ ১) টপ বার (সবসময় ওপরে আটকানো) ============ -->
@@ -66,6 +72,9 @@
     <div class="menu-wrap">
       <button class="icon-btn" id="dotsBtn" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg class="ic"><use href="#i-dots"/></svg></button>
       <div class="dots-menu" id="dotsMenu" role="menu" hidden>
+        <div class="dm-user" id="dmUser"></div>
+        <a role="menuitem" id="dmAdmin" href="admin.html" hidden><svg class="ic"><use href="#i-shield"/></svg><span><b>Admin panel</b><small>Dashboard &amp; controls (only you)</small></span></a>
+        <div class="dm-sep" id="dmAdminSep" hidden></div>
         <div class="dm-label">Quick options</div>
         <button role="menuitem" data-act="share"><svg class="ic"><use href="#i-share"/></svg><span><b>Share this site</b><small>Send the link to a friend</small></span></button>
         <button role="menuitem" data-act="copy"><svg class="ic"><use href="#i-link"/></svg><span><b>Copy page link</b><small>Copied to your clipboard</small></span></button>
@@ -75,6 +84,8 @@
         <a role="menuitem" href="#about"><svg class="ic"><use href="#i-info"/></svg><span><b>About HumiraAI</b><small>Who we are</small></span></a>
         <div class="dm-sep"></div>
         <button role="menuitem" data-act="top"><svg class="ic"><use href="#i-up"/></svg><span><b>Back to top</b><small>Jump to the start</small></span></button>
+        <div class="dm-sep"></div>
+        <button role="menuitem" data-act="signout"><svg class="ic"><use href="#i-x"/></svg><span><b>Sign out</b><small>End your session on this device</small></span></button>
       </div>
     </div>
 
@@ -95,7 +106,9 @@
     <a href="#about"><svg class="ic"><use href="#i-info"/></svg>About</a>
     <a href="#contact"><svg class="ic"><use href="#i-mail"/></svg>Contact</a>
   </nav>
-  <a class="btn btn-primary" href="#download" style="margin:18px 20px 0"><svg class="ic"><use href="#i-download"/></svg> Download APK</a>
+  <a class="btn btn-glass" id="drAdmin" href="admin.html" hidden style="margin:18px 20px 0"><svg class="ic"><use href="#i-shield"/></svg> Admin panel</a>
+  <button class="btn btn-glass" id="drOut" style="margin:12px 20px 0"><svg class="ic"><use href="#i-x"/></svg> Sign out</button>
+  <a class="btn btn-primary" href="#download" style="margin:12px 20px 0"><svg class="ic"><use href="#i-download"/></svg> Download APK</a>
 </aside>
 
 <!-- ============ ৩) সার্চ প্যানেল (ওভারলে) ============ -->
@@ -242,8 +255,9 @@
     <div class="foot-links"><a href="#resources">Resources</a><a href="#download">Download</a><a href="#faq">FAQ</a><a href="#contact">Support</a></div>
   </div>
 </footer>
+</div><!-- /#site -->
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js"></script><script src="js/content.js"></script><script src="js/client.js"></script><script src="js/app.js"></script>
+<script src="js/config.js"></script><script src="js/content.js"></script><script src="js/google-config.js"></script><script src="js/client.js"></script><script src="js/login.js"></script><script src="js/app.js"></script><script src="js/boot.js"></script>
 </body>
 </html>

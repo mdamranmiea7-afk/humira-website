@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%236b35ff'/%3E%3Ctext x='32' y='45' font-size='38' font-weight='700' text-anchor='middle' fill='white' font-family='Arial' font-style='italic'%3EH%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/admin.css"><link rel="stylesheet" href="css/login.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -35,19 +35,8 @@
 </defs></svg>
 <div class="bg-orb orb-a"></div><div class="bg-orb orb-b"></div><div class="bg-grid"></div>
 
-<!-- ===== সাইন-ইন গেট (লগইন না থাকলে এটাই দেখায়) ===== -->
-<section class="gate" id="gate">
-  <div class="gate-card">
-    <div class="brand"><span class="brand-mark">H</span><span>Humira<span class="violet">AI</span></span></div>
-    <span class="badge" data-c="Guide">Admin only</span>
-    <h1>Admin sign-in</h1>
-    <p class="muted" id="gateText">Sign in with the Google account that has admin access.</p>
-    <div id="gBtn" class="g-slot"></div>
-    <p class="gmsg" id="gMsg" role="status"></p>
-    <div class="gate-actions" id="gateActions"></div>
-    <a class="back" href="index.html">← Back to website</a>
-  </div>
-</section>
+<!-- ===== সাইন-ইন গেট (index-এর মতোই নিয়ন লগইন; শুধু অ্যাডমিন ইমেইল ঢুকতে পারবে) ===== -->
+<div id="gate" class="lg-root" hidden></div>
 
 <!-- ===== অ্যাডমিন অ্যাপ ===== -->
 <div class="adm" id="app" hidden>
@@ -93,6 +82,6 @@
 
 <div class="modal-back" id="dlg" hidden><section class="dlg" role="dialog" aria-modal="true" id="dlgBox"></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js"></script><script src="js/google-config.js"></script><script src="js/client.js"></script><script src="js/admin.js"></script>
+<script src="js/config.js"></script><script src="js/google-config.js"></script><script src="js/client.js"></script><script src="js/login.js"></script><script src="js/admin.js"></script>
 </body>
 </html>

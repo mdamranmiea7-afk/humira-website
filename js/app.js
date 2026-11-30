@@ -4,6 +4,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
   document.documentElement.classList.add("js");
+  let ready = false;   // লগইনের আগে রিডার/সার্চ খুলবে না
 
   /* ---------- টোস্ট ---------- */
   let tt; const toast = m => { const e = $("#toast"); e.textContent = m; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("show"), 3000); };
@@ -50,6 +51,7 @@
     if (act === "share") { const data = { title: "HumiraAI", text: "HumiraAI — Your Smart AI Assistant", url: pageUrl() }; if (navigator.share) { try { await navigator.share(data); } catch (_) {} } else copy(data.url, "Link copied — share it anywhere ✓"); }
     if (act === "copy") copy(pageUrl());
     if (act === "top") scrollTo({ top: 0, behavior: "smooth" });
+    if (act === "signout") { await HApi.signOut(); location.hash = ""; location.reload(); }
   });
   $("#dotsMenu").addEventListener("keydown", e => { const it = $$("#dotsMenu [role=menuitem]"), i = it.indexOf(document.activeElement); if (e.key === "ArrowDown") { e.preventDefault(); it[(i + 1) % it.length].focus(); } if (e.key === "ArrowUp") { e.preventDefault(); it[(i - 1 + it.length) % it.length].focus(); } });
 
@@ -91,7 +93,7 @@
     if (rd) { e.preventDefault(); openReader(rd.dataset.read); }
     if (dl) download(R.find(x => x.id === dl.dataset.dl));
   });
-  const fromHash = () => { if (location.hash.startsWith("#r/")) openReader(decodeURIComponent(location.hash.slice(3))); };
+  const fromHash = () => { if (!ready) return; if (location.hash.startsWith("#r/")) openReader(decodeURIComponent(location.hash.slice(3))); };
   addEventListener("hashchange", fromHash);
 
   /* ---------- APK সেকশন ----------
@@ -113,8 +115,8 @@
   renderApk(null);
 
   /* ---------- ব্যাকএন্ড থেকে লাইভ ডাটা (ব্যর্থ হলে চুপচাপ উপরের নমুনা ডাটাই থাকে) ---------- */
-  (async function loadRemote() {
-    let d; try { d = await HApi.publicConfig(); } catch (e) { return; }
+  async function loadRemote() {
+    let d; try { d = await HApi.siteConfig(); } catch (e) { return; }
     if (d.release && /^https:\/\//i.test(d.release.url || "")) renderApk(d.release);
     if (Array.isArray(d.resources) && d.resources.length) { R = d.resources.map(r => ({ ...r, min: r.min || 3, file: r.file || "" })); buildChips(); renderRes(); fromHash(); }
     const s = d.status;
@@ -127,7 +129,7 @@
       bar.innerHTML = `<div class="wrap ann-in"><span><b>${esc(n.title)}</b>${n.body ? " — " + esc(n.body) : ""}</span><button aria-label="Dismiss" id="annX">${ic("x")}</button></div>`;
       $("#annX").onclick = () => { bar.hidden = true; try { sessionStorage.setItem("ann_seen", n.id); } catch (e) {} };
     }
-  })();
+  }
 
   /* ---------- সার্চ প্যানেল ---------- */
   const sections = [
@@ -150,7 +152,7 @@
     const it = items[n]; if (!it) return; closeSearch();
     if (it.k === "s") document.querySelector(it.x.h).scrollIntoView({ behavior: "smooth" }); else openReader(it.x.id);
   }
-  function openSearch() { closeAll(); $("#searchModal").hidden = false; $("#searchInput").value = ""; renderSearch(); setTimeout(() => $("#searchInput").focus(), 30); }
+  function openSearch() { if (!ready) return; closeAll(); $("#searchModal").hidden = false; $("#searchInput").value = ""; renderSearch(); setTimeout(() => $("#searchInput").focus(), 30); }
   $("#searchBtn").onclick = openSearch;
   $("#searchInput").oninput = renderSearch;
   $("#searchResults").onclick = e => { const b = e.target.closest(".sp-item"); if (b) go(+b.dataset.n); };
@@ -173,5 +175,7 @@
     els.forEach(e => io.observe(e)); setTimeout(() => els.forEach(e => e.classList.contains("rv") && show(e)), 3500);
   }
   $$(".card,.dl-card,.sec-head,.faq details").forEach(e => e.classList.add("rv"));
-  renderRes(); fromHash();
+  /* সাইট শুরু হয় শুধু লগইনের পর (boot.js ডাকে) */
+  function start() { ready = true; renderRes(); fromHash(); loadRemote(); }
+  window.HumiraStart = start;
 })();
