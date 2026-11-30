@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>HumiraAI Diagnose</title>
+<style>
+body{margin:0;background:#070a1f;color:#e8ecff;font:16px/1.5 system-ui,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 14px;color:#9aa3d6;font-size:14px}
+button{background:linear-gradient(90deg,#35d6ff,#7b4dff,#e04cff);color:#fff;border:0;border-radius:14px;padding:14px 18px;font-size:17px;font-weight:700;width:100%}
+.r{border:1px solid #2a3170;border-radius:14px;padding:12px 14px;margin-top:10px;background:#0d1236}
+.r b{display:block}.ok{border-color:#1fbf75}.no{border-color:#ff5c7a}.w{border-color:#ffb020}
+.r small{color:#9aa3d6;display:block;word-break:break-all}
+#v{margin-top:14px;font-weight:700;padding:14px;border-radius:14px;background:#14194a}
+</style></head><body>
+<h1>HumiraAI — সমস্যা খোঁজার পেজ</h1>
+<p class="s">নিচের বোতামে একবার চাপুন। পেজ নিজে সব পরীক্ষা করে মূল সমস্যা লিখে দেবে। কোনো গোপন তথ্য দেখায় না।</p>
+<button id="go">▶ চালু করুন</button>
+<div id="out"></div><div id="v" hidden></div>
+<script src="js/config.js"></script><script src="js/google-config.js"></script>
+<script>
+const out=document.getElementById("out"),V=document.getElementById("v");
+const C=window.HUMIRA_CONFIG||{},G=window.GOOGLE_CONFIG||{};
+const base=String(C.WORKER_URL||"").replace(/\/+$/,"");
+const add=(cls,title,detail)=>{const d=document.createElement("div");d.className="r "+cls;d.innerHTML="<b>"+(cls==="ok"?"✅ ":cls==="no"?"❌ ":"⚠️ ")+title+"</b>"+(detail?"<small></small>":"");if(detail)d.querySelector("small").textContent=detail;out.appendChild(d)};
+const tf=(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
+const problems=[];
+async function run(){
+  out.innerHTML="";V.hidden=true;problems.length=0;
+  add("w","এই পেজের Origin (Worker-এ হুবহু এটাই থাকতে হবে)",location.origin);
+  if(!base){add("no","js/config.js লোড হয়নি বা WORKER_URL খালি","ফাইলটা অবশ্যই js ফোল্ডারের ভেতরে থাকতে হবে");problems.push("js/config.js ভুল জায়গায় বা পুরনো");}
+  else add("ok","config.js ঠিক",base);
+  const sb=String(C.SUPABASE_URL||"");
+  if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(sb)){add("no","SUPABASE_URL ভুল দেখাচ্ছে",sb||"(খালি)");problems.push("config.js-এর SUPABASE_URL ভুল (শেষে / নেই, ২০ অক্ষরের আইডি)");}
+  else add("ok","SUPABASE_URL-এর ধরন ঠিক",sb);
+  const id=String(G.CLIENT_ID||"");
+  if(!/^\d{10,14}-[a-z0-9]{32}\.apps\.googleusercontent\.com$/.test(id)){add("no","Google Client ID-র ধরন ভুল (js/google-config.js)",id||"(খালি)");problems.push("google-config.js-এর Client ID ভুল বা লোড হয়নি");}
+  else add("ok","Google Client ID-র ধরন ঠিক",id);
+  let corsOK=false;
+  if(base){
+    try{const r=await tf(base+"/api/public/config");const t=await r.text();corsOK=true;
+      if(r.ok)add("ok","Worker ও ডাটাবেস ঠিক (CORS-ও ঠিক)","HTTP "+r.status);
+      else{add("no","Worker উত্তর দিয়েছে কিন্তু ভুল: HTTP "+r.status,t.slice(0,200));problems.push("Worker/ডাটাবেস: "+t.slice(0,160));}
+    }catch(e){add("no","ব্রাউজার Worker-এর উত্তর পড়তে পারছে না (CORS অথবা Worker বন্ধ)",String(e&&e.message||e));problems.push("CORS: Cloudflare-এ ALLOWED_ORIGINS ভেরিয়েবল থাকলে মান ঠিক "+location.origin+" দিন (শেষে / বা পাথ নয়), বা ভেরিয়েবলটা মুছে দিন; তারপর Worker আবার ডিপ্লয়");}
+  }
+  if(base&&corsOK){
+    try{const r=await tf(base+"/api/auth/google",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:"a.b.c"})});
+      const j=await r.json().catch(()=>({}));const m=String(j.error||"");
+      if(/provider is not enabled|unsupported provider/i.test(m)){add("no","Supabase-এ Google প্রোভাইডার চালু নেই",m);problems.push("Supabase → Authentication → Providers → Google চালু করে Save করুন");}
+      else if(/Google sign-in failed|invalid|token|jwt|audience/i.test(m)){add("ok","Worker → Supabase → Google পথ চালু (নকল টোকেন ঠিকভাবেই বাতিল হয়েছে)",m);}
+      else{add("w","Google পথের উত্তর অন্যরকম: HTTP "+r.status,m);problems.push("Google পথ: "+m);}
+    }catch(e){add("no","Google পথে অনুরোধ ব্যর্থ",String(e&&e.message||e));problems.push("Google পথে Worker অনুরোধ ব্যর্থ");}
+  }
+  if(/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(sb)){
+    try{const r=await tf(sb+"/auth/v1/settings",{headers:{apikey:String(C.SUPABASE_PUBLISHABLE_KEY||"")}});const j=await r.json();
+      if(!r.ok){add("no","Supabase Auth সেটিং পড়া গেল না: HTTP "+r.status,JSON.stringify(j).slice(0,160));problems.push("SUPABASE_PUBLISHABLE_KEY ভুল (config.js ও Cloudflare দুই জায়গায় দেখুন)");}
+      else{const e=j.external||{};
+        add(e.google?"ok":"no","Supabase: Google "+(e.google?"চালু":"বন্ধ"));if(!e.google)problems.push("Supabase-এ Google চালু করুন");
+        add(e.github?"ok":"w","Supabase: GitHub "+(e.github?"চালু":"বন্ধ"));
+        add(e.email?"ok":"w","Supabase: Email "+(e.email?"চালু":"বন্ধ"));
+        add(e.phone?"ok":"w","Supabase: Phone "+(e.phone?"চালু":"বন্ধ (SMS প্রোভাইডার লাগবে)"));}
+    }catch(e){add("no","Supabase সরাসরি পৌঁছানো যাচ্ছে না",String(e&&e.message||e));problems.push("SUPABASE_URL-এ অক্ষর ভুল বা প্রজেক্ট paused");}
+  }
+  V.hidden=false;
+  V.textContent=problems.length?"মূল সমস্যা: "+problems[0]+(problems.length>1?"  (আরও "+(problems.length-1)+"টি নিচে ❌ চিহ্নে দেখুন)":""):"✅ কোনো সমস্যা পাওয়া যায়নি। সাইট Incognito-তে খুলে আবার Google লগইন দিন।";
+}
+document.getElementById("go").onclick=run;
+</script></body></html>
