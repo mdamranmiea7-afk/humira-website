@@ -1,0 +1,21 @@
+/* HumiraAI — হালকা ইফেক্ট (শুধু transform/opacity; ফোনে ল্যাগ করে না) */
+.btn{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.fx-rip{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;
+  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(212,91,255,.45) 45%,transparent 70%);
+  transform:scale(0);opacity:.9;animation:fxRip .65s ease-out forwards}
+@keyframes fxRip{to{transform:scale(var(--s,18));opacity:0}}
+.btn:active{transform:translateY(0) scale(.97)}
+
+/* কাউন্টার স্ট্রিপ */
+.fx-count{padding:8px 0 4px}
+.fx-count .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fx-count .c{padding:18px 12px;text-align:center;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.fx-count strong{display:block;font:700 30px/1.1 var(--display);background:linear-gradient(100deg,#fff,#d45bff 70%,#45dfff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fx-count small{display:block;margin-top:4px;color:var(--dim);font-size:12.5px}
+@media (max-width:640px){.fx-count .wrap{grid-template-columns:repeat(2,1fr)}.fx-count strong{font-size:26px}}
+
+/* FAQ: খোলার সময় উত্তর নরম করে আসে */
+.faq details[open] p{animation:fxFade .28s ease-out}
+@keyframes fxFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){.fx-rip{display:none}}
