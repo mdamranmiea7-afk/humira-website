@@ -121,12 +121,12 @@
     root.className = "lg-root"; root.hidden = false; document.body.classList.add("lg-locked");
     window.scrollTo(0, 0);
 
-    const stars = Array.from({ length: 120 }, () => { const s = Math.random() * 2.2 + .6; return `<i class="lg-star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 3).toFixed(1)}s"></i>`; }).join("");
+    const stars = Array.from({ length: (window.innerWidth < 820 ? 26 : 64) }, () => { const s = Math.random() * 2.2 + .6; return `<i class="lg-star" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 3).toFixed(1)}s"></i>`; }).join("");
     root.innerHTML = `
       <div class="lg-scene" aria-hidden="true">${stars}<div class="lg-planet pl-a"></div><div class="lg-planet pl-b"></div><div class="lg-ast"></div><div class="lg-cube"><b>H</b></div><div class="lg-mtn mt-l"></div><div class="lg-mtn mt-r"></div></div>
       <div class="lg-top"><div class="lg-lang"><button class="lg-pill" id="lgLangBtn" aria-haspopup="true" aria-expanded="false">${ic("globe").replace("<svg", '<svg width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:1.9"')}<span id="lgLangTxt"></span>${ic("chev").replace("<svg", '<svg width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2"')}</button><ul id="lgLangMenu" hidden><li><button data-lang="en">English</button></li><li><button data-lang="bn">বাংলা</button></li></ul></div>
         <span class="lg-pill lg-ver"><i></i>v${esc(C.SITE_VERSION || "2.0.0")}</span></div>
-      <div class="lg-robot"><img src="assets/hero.jpg" alt="" width="1320" height="760"></div>
+      <div class="lg-robot"><img src="assets/hero.webp" alt="" width="1320" height="760"></div>
       <div class="lg-badges l" id="lgBL"></div><div class="lg-badges r" id="lgBR"></div>
       <div class="lg-stage"><section class="lg-card" id="lgCard" aria-label="Sign in">
         <div class="lg-logo"><div class="lg-logo-row"><span class="lg-mark">H</span><span class="lg-name">Humira <b>AI</b></span></div><span class="lg-tag" id="lgTag"></span></div>
