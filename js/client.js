@@ -10,6 +10,17 @@
   const wipe = () => { for (const w of ["local", "session"]) { try { st(w).removeItem(KEY); } catch (e) {} } };
   let mem = read();   // storage না চললে এই ট্যাবে মেমরিতে থাকবে
 
+  /* ---------- নিষ্ক্রিয়তায় অটো লগআউট (IDLE_LOGOUT_MIN মিনিট কিছু না করলে আবার লগইন চাইবে) ---------- */
+  const IDLE = Math.max(0, Number((window.HUMIRA_CONFIG || {}).IDLE_LOGOUT_MIN) || 0) * 60000, AK = "humira_active";
+  const lastActive = () => { try { return Number(localStorage.getItem(AK)) || 0; } catch (e) { return 0; } };
+  const touchActive = () => { try { localStorage.setItem(AK, String(Date.now())); } catch (e) {} };
+  const flagIdle = () => { try { sessionStorage.setItem("humira_idle", "1"); } catch (e) {} };
+  if (mem && IDLE) {   // পেজ খোলার সময়: অনেকক্ষণ আগের সেশন হলে সাথে সাথে মুছে ফেলে
+    const la = lastActive();
+    if (la && Date.now() - la > IDLE) { wipe(); mem = null; flagIdle(); }
+    touchActive();
+  }
+
   async function raw(path, { method = "GET", body, token, timeout = 15000 } = {}) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
     try {
@@ -28,7 +39,7 @@
     } finally { clearTimeout(t); }
   }
   // fresh = নতুন সাইন-ইন (remember টিক অনুযায়ী স্টোর বাছাই); refresh হলে আগের স্টোরেই থাকে
-  const setSession = (s, fresh) => { if (fresh) where = api.remember ? "local" : "session"; mem = { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user || null }; write(mem); return mem; };
+  const setSession = (s, fresh) => { if (fresh) where = api.remember ? "local" : "session"; mem = { accessToken: s.accessToken, refreshToken: s.refreshToken, user: s.user || null }; write(mem); if (fresh && IDLE) touchActive(); return mem; };
   async function refresh() {
     try { setSession(await raw("/api/auth/refresh", { method: "POST", body: { refreshToken: mem.refreshToken } })); }
     catch (e) { if (e.status === 401 || e.status === 403) { mem = null; wipe(); } throw e; }
@@ -66,6 +77,13 @@
     get: p => authed(p), post: (p, b) => authed(p, { method: "POST", body: b || {} }),
     put: (p, b) => authed(p, { method: "PUT", body: b || {} }), del: p => authed(p, { method: "DELETE" }),
     signedIn: () => !!mem, user: () => mem && mem.user,
+    idleCheck() { if (IDLE && mem && lastActive() && Date.now() - lastActive() > IDLE) { flagIdle(); return api.signOut().finally(() => location.reload()); } },
     async signOut() { try { if (mem) await authed("/api/auth/logout", { method: "POST", body: {} }); } catch (e) {} mem = null; wipe(); },
   };
+  if (IDLE) {   // কিছু করলে সময় নবায়ন (১৫ সেকেন্ডে একবার), প্রতি ২০ সেকেন্ডে যাচাই
+    let t0 = 0; const bump = () => { const n = Date.now(); if (n - t0 > 15000) { t0 = n; if (mem) touchActive(); } };
+    ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"].forEach(ev => addEventListener(ev, bump, { passive: true, capture: true }));
+    addEventListener("visibilitychange", () => { if (!document.hidden) window.HApi.idleCheck(); });
+    setInterval(() => window.HApi.idleCheck(), 20000);
+  }
 })();

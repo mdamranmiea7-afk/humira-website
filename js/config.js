@@ -15,5 +15,6 @@ window.HUMIRA_CONFIG = {
 
   SITE_VERSION: "2.0.0",                 // লগইন স্ক্রিনের উপরের ডানের ব্যাজ
   SUPPORT_EMAIL: "mdamranmiea9@gmail.com",   // মেসেজ/Contact support এই ইমেইলে যায়
-  WHATSAPP: "8801947212213"                  // WhatsApp বাটন (দেশের কোডসহ, + ছাড়া)
+  WHATSAPP: "8801947212213",                 // WhatsApp বাটন (দেশের কোডসহ, + ছাড়া)
+  IDLE_LOGOUT_MIN: 30                        // এত মিনিট নিষ্ক্রিয় থাকলে অটো লগআউট (0 = বন্ধ)
 };

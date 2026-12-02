@@ -325,5 +325,5 @@
   const hh = Login.consumeHash();   // GitHub-লগইন থেকে ফেরা
   if (hh && hh.recovery) showGate({ startView: "newpass" });
   else if (hh && hh.error) showGate({ notice: { type: "error", text: hh.error } });
-  else if (HApi.signedIn()) verify(); else showGate();
+  else if (HApi.signedIn()) verify(); else { let i = null; try { i = sessionStorage.getItem("humira_idle"); sessionStorage.removeItem("humira_idle"); } catch (e) {} showGate(i ? { notice: { type: "info", text: "Signed out after inactivity. Please sign in again." } } : undefined); }
 })();

@@ -31,6 +31,6 @@
   if (h && h.recovery) showLogin({ startView: "newpass" });
   else if (h && h.error) showLogin({ notice: { type: "error", text: h.error } });
   else if (HApi.signedIn()) enter();
-  else { let b = null; try { b = sessionStorage.getItem("humira_blocked"); sessionStorage.removeItem("humira_blocked"); } catch (e) {}
-    showLogin(b ? { notice: { type: "error", text: Login.t("blocked") } } : undefined); }
+  else { let b = null, i = null; try { b = sessionStorage.getItem("humira_blocked"); sessionStorage.removeItem("humira_blocked"); i = sessionStorage.getItem("humira_idle"); sessionStorage.removeItem("humira_idle"); } catch (e) {}
+    showLogin(b ? { notice: { type: "error", text: Login.t("blocked") } } : i ? { notice: { type: "info", text: "You were signed out after a period of inactivity. Please sign in again. · নিষ্ক্রিয় থাকায় লগআউট হয়েছে, আবার লগইন করুন।" } } : undefined); }
 })();
