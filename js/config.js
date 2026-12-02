@@ -14,5 +14,6 @@ window.HUMIRA_CONFIG = {
   SITE_URL: "https://mdamranmiea7-afk.github.io/humira-website/",
 
   SITE_VERSION: "2.0.0",                 // লগইন স্ক্রিনের উপরের ডানের ব্যাজ
-  SUPPORT_EMAIL: "support@humiraai.com"  // লগইন স্ক্রিনের "Contact support" — নিজের ইমেইল দিন
+  SUPPORT_EMAIL: "mdamranmiea9@gmail.com",   // মেসেজ/Contact support এই ইমেইলে যায়
+  WHATSAPP: "8801947212213"                  // WhatsApp বাটন (দেশের কোডসহ, + ছাড়া)
 };

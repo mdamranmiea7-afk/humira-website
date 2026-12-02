@@ -16,7 +16,7 @@
   $("#faqList").innerHTML = D.FAQ.map(f => `<details><summary>${esc(f.q)}${ic("chev")}</summary><p>${esc(f.a)}</p></details>`).join("");
 
   /* ---------- টপ বার: স্ক্রল স্টাইল + অ্যাক্টিভ লিংক ---------- */
-  const ids = ["home", "features", "resources", "download", "faq", "about", "contact"];
+  const ids = ["home", "features", "resources", "download", "faq", "about", "reviews", "contact"];
   const onScroll = () => {
     $("#topbar").classList.toggle("scrolled", scrollY > 8);
     let cur = "home"; ids.forEach(i => { const e = document.getElementById(i); if (e && e.getBoundingClientRect().top < 140) cur = i; });
@@ -116,10 +116,11 @@
 
   /* ---------- ব্যাকএন্ড থেকে লাইভ ডাটা (ব্যর্থ হলে চুপচাপ উপরের নমুনা ডাটাই থাকে) ---------- */
   async function loadRemote() {
-    let d; try { d = await HApi.siteConfig(); } catch (e) { return; }
+    let d; try { d = await HApi.siteConfig(); } catch (e) { window.HumiraGate && window.HumiraGate(null, null, e); return; }
     if (d.release && /^https:\/\//i.test(d.release.url || "")) renderApk(d.release);
     if (Array.isArray(d.resources) && d.resources.length) { R = d.resources.map(r => ({ ...r, min: r.min || 3, file: r.file || "" })); buildChips(); renderRes(); fromHash(); }
     const s = d.status;
+    window.HumiraGate && window.HumiraGate(s, d);   // লক/মেইনটেন্যান্স হলে পুরো স্ক্রিন ঢাকা (অ্যাডমিন বাদে)
     if (s && (s.locked || s.maintenance)) {
       $("#siteNotice").innerHTML = `<div class="notice ${s.locked ? "bad" : ""}"><b>${s.locked ? "App temporarily locked" : "Maintenance in progress"}</b><span>${esc(s.message || "Please check back soon.")}</span></div>`;
     }
@@ -163,8 +164,7 @@
     if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
   });
 
-  /* ---------- কন্টাক্ট (mailto) ---------- */
-  $("#contactForm").onsubmit = e => { e.preventDefault(); const b = encodeURIComponent(`${$("#cMsg").value}\n\n— ${$("#cName").value} (${$("#cEmail").value})`); location.href = `mailto:${D.SUPPORT_EMAIL}?subject=${encodeURIComponent("HumiraAI support")}&body=${b}`; toast("Opening your email app…"); };
+  /* কন্টাক্ট ফর্ম এখন js/features.js এ (Inbox + WhatsApp + ইমেইল) */
 
   /* ---------- স্ক্রল রিভিল ---------- */
   const show = e => { e.classList.add("in"); setTimeout(() => e.classList.remove("rv", "in"), 750); }; // রিভিল শেষে ক্লাস সরে যায়, যাতে hover ঠিক চলে

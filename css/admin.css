@@ -138,3 +138,11 @@ body{min-height:100vh}
   .f2{grid-template-columns:1fr}
 }
 @media (max-width:520px){.stat strong{font-size:26px}.stat-grid{gap:10px}.hbar div{grid-template-columns:80px 1fr 40px}.pg-head h2{font-size:22px}}
+
+/* Inbox / badge */
+.msg-list{display:grid;gap:12px;margin-top:14px}
+.msg-card{padding:18px}
+.msg-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.msg-body{margin:12px 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.nav-badge{margin-left:auto;min-width:20px;padding:1px 7px;border-radius:99px;background:#ff4d6a;color:#fff;font-size:11.5px;text-align:center}
+.msg-card .act{flex-wrap:wrap;justify-content:flex-start}

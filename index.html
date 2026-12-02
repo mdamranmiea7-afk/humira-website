@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/login.css">
 <link rel="stylesheet" href="css/fx.css">
+<link rel="stylesheet" href="css/features.css">
 </head>
 <body>
 
@@ -50,6 +51,8 @@
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.4 2.6 4.7 5 5l1.3-1.2-2-1-.8.8c-.9-.4-1.8-1.3-2.2-2.2l.8-.8-1-2z"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
 </defs></svg>
 
@@ -71,6 +74,7 @@
     <a href="#download">Download</a>
     <a href="#faq">FAQ</a>
     <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
     <a href="#contact">Contact</a>
   </nav>
 
@@ -114,6 +118,7 @@
     <a href="#download"><svg class="ic"><use href="#i-download"/></svg>Download</a>
     <a href="#faq"><svg class="ic"><use href="#i-help"/></svg>FAQ</a>
     <a href="#about"><svg class="ic"><use href="#i-info"/></svg>About</a>
+    <a href="#reviews"><svg class="ic"><use href="#i-star"/></svg>Reviews</a>
     <a href="#contact"><svg class="ic"><use href="#i-mail"/></svg>Contact</a>
   </nav>
   <a class="btn btn-glass" id="drAdmin" href="admin.html" hidden style="margin:18px 20px 0"><svg class="ic"><use href="#i-shield"/></svg> Admin panel</a>
@@ -252,15 +257,31 @@
   </div>
 </section>
 
+<!-- ============ Reviews (মন্তব্য + রেটিং) ============ -->
+<section class="sec" id="reviews">
+  <div class="wrap narrow">
+    <div class="sec-head"><div class="eyebrow">Community</div><h2>What people <span class="grad">say</span></h2><p>Share your thoughts and rate HumiraAI. Be kind and respectful.</p></div>
+    <div class="rv-sum" id="rvSum" hidden></div>
+    <form class="card form rv-form" id="rvForm">
+      <div class="stars-in" id="rvStars" role="radiogroup" aria-label="Your rating"></div>
+      <textarea id="rvText" rows="3" maxlength="500" placeholder="Write your comment…" required></textarea>
+      <div class="rv-row"><small class="muted"><span id="rvCnt">0</span>/500</small><button class="btn btn-primary" type="submit" id="rvBtn">Post comment <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+    </form>
+    <div class="rv-list" id="rvList"><p class="muted" style="text-align:center">Loading…</p></div>
+  </div>
+</section>
+
 <!-- ============ Contact ============ -->
 <section class="sec sec-tint" id="contact">
   <div class="wrap contact">
-    <div><div class="eyebrow">Stay in the loop</div><h2>Have a question? <span class="grad">Let's connect.</span></h2><p class="muted">Need help with the app or a download? Write a message — it opens in your email app, ready to send.</p></div>
+    <div><div class="eyebrow">Stay in the loop</div><h2>Have a question? <span class="grad">Let's connect.</span></h2><p class="muted">Problem with the app or a download? Send a message here, or reach us directly on WhatsApp or email.</p>
+      <div class="ct-quick"><a class="btn btn-glass" id="ctWa" href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> WhatsApp</a><a class="btn btn-glass" id="ctMail" href="#"><svg class="ic"><use href="#i-mail"/></svg> Email</a></div></div>
     <form id="contactForm" class="card form">
-      <input id="cName" placeholder="Your name" required autocomplete="name">
+      <input id="cName" placeholder="Your name" required autocomplete="name" maxlength="80">
       <input id="cEmail" type="email" placeholder="Your email" required autocomplete="email">
-      <textarea id="cMsg" rows="4" placeholder="How can we help?" required></textarea>
-      <button class="btn btn-primary" type="submit">Send message <svg class="ic"><use href="#i-arrow"/></svg></button>
+      <textarea id="cMsg" rows="4" placeholder="How can we help?" required minlength="5" maxlength="2000"></textarea>
+      <button class="btn btn-primary" type="submit" id="cBtn">Send message <svg class="ic"><use href="#i-arrow"/></svg></button>
+      <small class="muted" id="cNote">Your message goes straight to our inbox.</small>
     </form>
   </div>
 </section>
@@ -275,7 +296,13 @@
 </footer>
 </div><!-- /#site -->
 
+<div class="lock-screen" id="lockScreen" hidden role="alertdialog" aria-live="assertive">
+  <div class="lk-card"><div class="lk-ic"><svg class="ic" id="lkIc"><use href="#i-shield"/></svg></div><h2 id="lkTitle"></h2><p id="lkMsg"></p>
+    <div class="lk-row"><button class="btn btn-primary" id="lkRetry">Check again</button><a class="btn btn-glass" id="lkWa" href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg> WhatsApp</a><button class="btn btn-glass" id="lkOut">Sign out</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js"></script><script src="js/content.js"></script><script src="js/google-config.js"></script><script src="js/client.js"></script><script src="js/login.js"></script><script src="js/app.js"></script><script src="js/boot.js"></script><script src="js/fx.js" defer></script>
+<script src="js/config.js"></script><script src="js/content.js"></script><script src="js/google-config.js"></script><script src="js/client.js"></script><script src="js/login.js"></script><script src="js/app.js"></script><script src="js/features.js"></script><script src="js/boot.js"></script><script src="js/fx.js" defer></script>
 </body>
 </html>

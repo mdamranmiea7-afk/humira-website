@@ -5,7 +5,7 @@
    ============================================================ */
 window.HUMIRA = {
   BRAND: "HumiraAI",
-  SUPPORT_EMAIL: "support@humiraai.com",   // নিজের ইমেইল দিন
+  SUPPORT_EMAIL: "mdamranmiea9@gmail.com",
   DEVELOPER: "ইমরান ভাই",
 
   /* ---- APK প্লেসহোল্ডার (Phase 1: ইচ্ছা করেই ফাঁকা) ----

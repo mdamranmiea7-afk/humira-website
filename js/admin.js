@@ -63,6 +63,7 @@
     let me = {}; try { me = (await HApi.me()).user || {}; } catch (_) {}
     const email = me.email || u.email || "";
     $("#me").innerHTML = `<span class="av">${esc(initials(email))}</span><div><b>Admin</b><small>${esc(email)}</small></div>`;
+    HApi.get("/api/admin/messages").then(r => { const n = r.messages.filter(m => m.status === "new").length, b = $("#inboxBadge"); if (b) { b.hidden = !n; b.textContent = n; } }).catch(() => {});
     route();
   }
   async function signOut() { await HApi.signOut(); location.hash = ""; location.reload(); }
@@ -71,7 +72,7 @@
   const host = $("#view"); let view = host;
   const PAGES = {
     dashboard: ["Dashboard", pDashboard], users: ["Users", pUsers], kernel: ["Kernel · App control", pKernel],
-    apk: ["App & APK", pApk], news: ["Announcements", pNews], resources: ["Resources", pResources], logs: ["Activity log", pLogs],
+    apk: ["App & APK", pApk], inbox: ["Inbox", pInbox], reviews: ["Reviews", pReviews], news: ["Announcements", pNews], resources: ["Resources", pResources], logs: ["Activity log", pLogs],
   };
   let seq = 0;
   async function route() {
@@ -160,7 +161,7 @@
         <div class="field" style="margin-top:14px"><label for="kMsg">Message shown to users</label><textarea id="kMsg" maxlength="500" placeholder="e.g. We are upgrading. Back in 30 minutes.">${esc(s.message)}</textarea><small>Up to 500 characters.</small></div>
         <div class="field"><label for="kMin">Minimum allowed app version</label><input id="kMin" maxlength="50" value="${esc(s.minVersion)}" placeholder="e.g. 1.2 (leave empty for no minimum)"><small>Apps older than this should ask users to update. Leave empty to allow all versions.</small></div>
         <div class="row"><button class="btn btn-primary" id="kSave">Save changes</button><span class="muted" style="font-size:13.5px">Takes effect when apps/website next check.</span></div></div>
-      <div class="help" style="margin-top:18px"><b>How the app uses this:</b> the app reads <code>GET /api/public/config</code> on start/resume → <code>status.locked</code>, <code>status.maintenance</code>, <code>status.message</code>, <code>status.minVersion</code>. The website only <i>shows</i> the notice; the lock itself works only if the app checks this endpoint.</div>`;
+      <div class="help" style="margin-top:18px"><b>How the app uses this:</b> the app reads <code>GET /api/public/config</code> on start/resume → <code>status.locked</code>, <code>status.maintenance</code>, <code>status.message</code>, <code>status.minVersion</code>. <b>Website:</b> when Lock or Maintenance is ON, every signed-in visitor sees a full-screen message (only you, the admin, can still enter). While Lock is ON the cloud-sync routes also answer <code>423 app locked</code> for everyone except you. <b>Android app:</b> it must read this endpoint to stop itself.</div>`;
     v.onclick = async e => {
       const b = e.target.closest("#kSave"); if (!b) return;
       const want = { locked: $("#kLock").checked, maintenance: $("#kMaint").checked, message: $("#kMsg").value.trim(), minVersion: $("#kMin").value.trim() };
@@ -278,10 +279,44 @@
   }
 
   /* ============ ৭) Activity log ============ */
+  /* ============ Inbox (ইউজারের মেসেজ) ============ */
+  async function pInbox() {
+    const v = view;
+    const { messages } = await HApi.get("/api/admin/messages");
+    let f = "all";
+    const badge = () => { const n = messages.filter(m => m.status === "new").length, b = $("#inboxBadge"); if (b) { b.hidden = !n; b.textContent = n; } };
+    const list = () => messages.filter(m => f === "all" || m.status === f);
+    const chip = m => `<span class="chip-s ${m.status === "new" ? "bad" : m.status === "done" ? "ok" : ""}">${m.status === "new" ? "New" : m.status === "done" ? "Done" : "Read"}</span>`;
+    const body = () => { const l = list(); return l.length ? l.map(m => `<div class="panel msg-card"><div class="msg-top"><div><b>${esc(m.name || "—")}</b> <small class="muted">${esc(m.email)}</small></div><div>${chip(m)} <small class="muted">${dtime(m.createdAt)}</small></div></div><p class="msg-body">${esc(m.message)}</p><div class="act"><a class="btn btn-xs btn-primary" href="mailto:${esc(m.email)}?subject=${encodeURIComponent("Re: HumiraAI support")}">${ic("mail")} Reply by email</a>${m.status !== "done" ? `<button class="btn btn-xs btn-glass" data-st="done" data-id="${esc(m.id)}">Mark done</button>` : `<button class="btn btn-xs btn-glass" data-st="new" data-id="${esc(m.id)}">Reopen</button>`}${m.status === "new" ? `<button class="btn btn-xs btn-glass" data-st="read" data-id="${esc(m.id)}">Mark read</button>` : ""}<button class="btn btn-xs btn-danger" data-rm="${esc(m.id)}">Delete</button></div></div>`).join("") : `<div class="empty-s" style="text-align:center">No messages here.</div>`; };
+    v.innerHTML = `<div class="pg-head"><div><h2>Inbox</h2><p>${messages.length} message${messages.length === 1 ? "" : "s"} from the website contact form.</p></div></div>
+      <div class="toolbar-a"><div class="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="new">New</button><button class="chip" data-f="read">Read</button><button class="chip" data-f="done">Done</button></div></div><div id="ib" class="msg-list">${body()}</div>`;
+    badge();
+    const redraw = () => { $("#ib").innerHTML = body(); badge(); };
+    v.onclick = async e => {
+      const c = e.target.closest("[data-f]"); if (c) { f = c.dataset.f; $$(".chip", v).forEach(x => x.classList.toggle("on", x === c)); return redraw(); }
+      const s = e.target.closest("[data-st]"); if (s) return busy(s, async () => { const m = messages.find(x => x.id === s.dataset.id); await HApi.put("/api/admin/messages/" + encodeURIComponent(m.id), { status: s.dataset.st }); m.status = s.dataset.st; redraw(); });
+      const d = e.target.closest("[data-rm]"); if (d && await ask("Delete this message?", "This cannot be undone.", "Delete", true)) busy(d, async () => { await HApi.del("/api/admin/messages/" + encodeURIComponent(d.dataset.rm)); messages.splice(messages.findIndex(x => x.id === d.dataset.rm), 1); redraw(); toast("Deleted"); });
+    };
+  }
+
+  /* ============ Reviews (মন্তব্য মডারেশন) ============ */
+  async function pReviews() {
+    const v = view;
+    const { comments } = await HApi.get("/api/admin/comments");
+    const stars = n => n ? "★".repeat(n) + "☆".repeat(5 - n) : "—";
+    const body = () => comments.length ? comments.map(c => `<tr><td><b>${esc(c.name)}</b><br><small class="muted">${dtime(c.createdAt)}</small></td><td style="color:#ffb84d;white-space:nowrap">${stars(c.rating)}</td><td style="max-width:420px;overflow-wrap:anywhere;white-space:pre-wrap">${esc(c.body)}</td><td>${c.hidden ? '<span class="chip-s bad">Hidden</span>' : '<span class="chip-s ok">Visible</span>'}</td><td><div class="act"><button class="btn btn-xs btn-glass" data-hide="${esc(c.id)}">${c.hidden ? "Show" : "Hide"}</button><button class="btn btn-xs btn-danger" data-rm="${esc(c.id)}">Delete</button></div></td></tr>`).join("") : `<tr><td colspan="5"><div class="empty-s" style="text-align:center">No comments yet.</div></td></tr>`;
+    v.innerHTML = `<div class="pg-head"><div><h2>Reviews</h2><p>${comments.length} comment${comments.length === 1 ? "" : "s"}. Hidden comments disappear from the website.</p></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>User</th><th>Rating</th><th>Comment</th><th>Status</th><th></th></tr></thead><tbody id="rb">${body()}</tbody></table></div>`;
+    const redraw = () => { $("#rb").innerHTML = body(); };
+    v.onclick = async e => {
+      const h = e.target.closest("[data-hide]"); if (h) return busy(h, async () => { const c = comments.find(x => x.id === h.dataset.hide); await HApi.put("/api/admin/comments/" + encodeURIComponent(c.id), { hidden: !c.hidden }); c.hidden = !c.hidden; redraw(); toast(c.hidden ? "Hidden" : "Visible again"); });
+      const d = e.target.closest("[data-rm]"); if (d && await ask("Delete this comment?", "It will be removed permanently.", "Delete", true)) busy(d, async () => { await HApi.del("/api/admin/comments/" + encodeURIComponent(d.dataset.rm)); comments.splice(comments.findIndex(x => x.id === d.dataset.rm), 1); redraw(); toast("Deleted"); });
+    };
+  }
+
   async function pLogs() {
     const v = view;
     const { logs } = await HApi.get("/api/admin/logs");
-    const nice = a => ({ "user.block": "Blocked a user", "user.unblock": "Unblocked a user", "kernel.update": "Changed kernel settings", "release.publish": "Published APK", "release.show": "Showed release", "release.hide": "Hid release", "release.delete": "Deleted release", "announcement.create": "Posted announcement", "announcement.show": "Showed announcement", "announcement.hide": "Hid announcement", "announcement.delete": "Deleted announcement", "resource.save": "Saved resource", "resource.delete": "Deleted resource" }[a] || a);
+    const nice = a => ({ "user.block": "Blocked a user", "user.unblock": "Unblocked a user", "kernel.update": "Changed kernel settings", "release.publish": "Published APK", "release.show": "Showed release", "release.hide": "Hid release", "release.delete": "Deleted release", "announcement.create": "Posted announcement", "announcement.show": "Showed announcement", "announcement.hide": "Hid announcement", "announcement.delete": "Deleted announcement", "resource.save": "Saved resource", "resource.delete": "Deleted resource", "message.delete": "Deleted a message", "comment.hide": "Hid a comment", "comment.show": "Showed a comment", "comment.delete": "Deleted a comment" }[a] || a);
     v.innerHTML = `<div class="pg-head"><div><h2>Activity log</h2><p>Last ${logs.length} admin actions.</p></div></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Detail</th></tr></thead><tbody>${logs.length ? logs.map(l => `<tr><td>${dtime(l.at)}</td><td>${esc(l.actor)}</td><td><b>${esc(nice(l.action))}</b></td><td class="muted">${esc(l.detail)}</td></tr>`).join("") : `<tr><td colspan="4"><div class="empty-s" style="text-align:center">No actions yet.</div></td></tr>`}</tbody></table></div>`;
   }

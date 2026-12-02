@@ -10,6 +10,7 @@
   }
   function reveal(r) {
     const u = r.user || {}, label = u.name || u.email || u.phone || "Signed in", init = (label.match(/\p{L}|\p{N}/u) || ["?"])[0].toUpperCase();
+    window.HumiraUser = u; window.HumiraIsAdmin = !!r.isAdmin;
     gate.hidden = true; gate.innerHTML = ""; document.body.classList.remove("lg-locked"); site.hidden = false; scrollTo(0, 0);
     $("#dmUser").innerHTML = (u.photo ? `<img class="av" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer" width="38" height="38">` : `<span class="av">${esc(init)}</span>`) + `<div><b>${esc(label)}</b><small>${esc(u.email || u.phone || "")}</small></div>`;
     // অ্যাডমিন প্যানেলের লিংক শুধু অ্যাডমিন ইমেইলে সাইন-ইন করা ব্যক্তি দেখে (সার্ভার যাচাই করে isAdmin পাঠায়)
@@ -30,5 +31,6 @@
   if (h && h.recovery) showLogin({ startView: "newpass" });
   else if (h && h.error) showLogin({ notice: { type: "error", text: h.error } });
   else if (HApi.signedIn()) enter();
-  else showLogin();
+  else { let b = null; try { b = sessionStorage.getItem("humira_blocked"); sessionStorage.removeItem("humira_blocked"); } catch (e) {}
+    showLogin(b ? { notice: { type: "error", text: Login.t("blocked") } } : undefined); }
 })();
