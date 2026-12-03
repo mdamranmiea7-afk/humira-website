@@ -1,0 +1,4 @@
+/* HumiraAI — বাঁকা স্ক্রল: পুরনো .rv রিভিল বন্ধ, curve.js চালু থাকলে এটি কাজ করে */
+html.curve-on .rv,html.curve-on .js .rv{opacity:1;transform:none;transition:none}
+.cv{will-change:transform,opacity;transition:none!important;backface-visibility:hidden}
+html{overflow-x:clip}

@@ -6,7 +6,7 @@
 
   function showLogin(opts) {
     site.hidden = true;
-    Login.mount(gate, Object.assign({ onSuccess: enter }, opts || {}));
+    Login.mount(gate, Object.assign({ onSuccess: function () { enter(true); } }, opts || {}));
   }
   function reveal(r) {
     const u = r.user || {}, label = u.name || u.email || u.phone || "Signed in", init = (label.match(/\p{L}|\p{N}/u) || ["?"])[0].toUpperCase();
@@ -16,10 +16,17 @@
     // অ্যাডমিন প্যানেলের লিংক শুধু অ্যাডমিন ইমেইলে সাইন-ইন করা ব্যক্তি দেখে (সার্ভার যাচাই করে isAdmin পাঠায়)
     ["#dmAdmin", "#dmAdminSep", "#drAdmin"].forEach(s => { const e = $(s); if (e) e.hidden = !r.isAdmin; });
     if (!started) { started = true; HumiraStart(); }
+    if (window.HumiraCurve) setTimeout(function () { HumiraCurve.start(); HumiraCurve.refresh(); }, 120);
   }
-  async function enter() {
-    try { reveal(await HApi.me()); }
+  async function enter(fresh) {
+    const w = fresh === true && window.HumiraWelcome ? HumiraWelcome.begin() : null;   // লগইনের পর হুমায়রার স্বাগত অ্যানিমেশন
+    try {
+      const r = await HApi.me();
+      if (w) { w.setName((r.user && (r.user.name || "").split(" ")[0]) || ""); await w.wait(); }
+      reveal(r); if (w) w.end();
+    }
     catch (e) {
+      if (w) w.cancel();
       if (e.status === 403) { await HApi.signOut(); return showLogin({ notice: { type: "error", text: Login.t("blocked") } }); }
       if (e.status === 401) { await HApi.signOut(); return showLogin(); }
       showLogin({ notice: { type: "error", text: Login.t("offline"), action: { label: Login.t("retry"), fn: enter } } });

@@ -25,14 +25,17 @@ const problems=[];
 async function run(){
   out.innerHTML="";V.hidden=true;problems.length=0;
   add("w","এই পেজের Origin (Worker-এ হুবহু এটাই থাকতে হবে)",location.origin);
+  // 1 config
   if(!base){add("no","js/config.js লোড হয়নি বা WORKER_URL খালি","ফাইলটা অবশ্যই js ফোল্ডারের ভেতরে থাকতে হবে");problems.push("js/config.js ভুল জায়গায় বা পুরনো");}
   else add("ok","config.js ঠিক",base);
   const sb=String(C.SUPABASE_URL||"");
   if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(sb)){add("no","SUPABASE_URL ভুল দেখাচ্ছে",sb||"(খালি)");problems.push("config.js-এর SUPABASE_URL ভুল (শেষে / নেই, ২০ অক্ষরের আইডি)");}
   else add("ok","SUPABASE_URL-এর ধরন ঠিক",sb);
+  // 2 google id
   const id=String(G.CLIENT_ID||"");
   if(!/^\d{10,14}-[a-z0-9]{32}\.apps\.googleusercontent\.com$/.test(id)){add("no","Google Client ID-র ধরন ভুল (js/google-config.js)",id||"(খালি)");problems.push("google-config.js-এর Client ID ভুল বা লোড হয়নি");}
   else add("ok","Google Client ID-র ধরন ঠিক",id);
+  // 3 worker reachable + CORS
   let corsOK=false;
   if(base){
     try{const r=await tf(base+"/api/public/config");const t=await r.text();corsOK=true;
@@ -40,6 +43,7 @@ async function run(){
       else{add("no","Worker উত্তর দিয়েছে কিন্তু ভুল: HTTP "+r.status,t.slice(0,200));problems.push("Worker/ডাটাবেস: "+t.slice(0,160));}
     }catch(e){add("no","ব্রাউজার Worker-এর উত্তর পড়তে পারছে না (CORS অথবা Worker বন্ধ)",String(e&&e.message||e));problems.push("CORS: Cloudflare-এ ALLOWED_ORIGINS ভেরিয়েবল থাকলে মান ঠিক "+location.origin+" দিন (শেষে / বা পাথ নয়), বা ভেরিয়েবলটা মুছে দিন; তারপর Worker আবার ডিপ্লয়");}
   }
+  // 4 google route through worker
   if(base&&corsOK){
     try{const r=await tf(base+"/api/auth/google",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({idToken:"a.b.c"})});
       const j=await r.json().catch(()=>({}));const m=String(j.error||"");
@@ -48,6 +52,7 @@ async function run(){
       else{add("w","Google পথের উত্তর অন্যরকম: HTTP "+r.status,m);problems.push("Google পথ: "+m);}
     }catch(e){add("no","Google পথে অনুরোধ ব্যর্থ",String(e&&e.message||e));problems.push("Google পথে Worker অনুরোধ ব্যর্থ");}
   }
+  // 5 supabase settings (providers)
   if(/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(sb)){
     try{const r=await tf(sb+"/auth/v1/settings",{headers:{apikey:String(C.SUPABASE_PUBLISHABLE_KEY||"")}});const j=await r.json();
       if(!r.ok){add("no","Supabase Auth সেটিং পড়া গেল না: HTTP "+r.status,JSON.stringify(j).slice(0,160));problems.push("SUPABASE_PUBLISHABLE_KEY ভুল (config.js ও Cloudflare দুই জায়গায় দেখুন)");}
@@ -58,6 +63,18 @@ async function run(){
         add(e.phone?"ok":"w","Supabase: Phone "+(e.phone?"চালু":"বন্ধ (SMS প্রোভাইডার লাগবে)"));}
     }catch(e){add("no","Supabase সরাসরি পৌঁছানো যাচ্ছে না",String(e&&e.message||e));problems.push("SUPABASE_URL-এ অক্ষর ভুল বা প্রজেক্ট paused");}
   }
+  // 6 who am I / why not admin (uses the sign-in already saved in this browser)
+  try{
+    let s=null;for(const w of [localStorage,sessionStorage]){try{const v=JSON.parse(w.getItem("humira_session_v2"));if(v&&v.accessToken){s=v;break}}catch(e){}}
+    if(!s)add("w","এই ব্রাউজারে সাইন-ইন নেই","আগে সাইটে Google দিয়ে ঢুকুন (একই ব্রাউজারে), তারপর এই পেজ আবার চালান");
+    else if(base&&corsOK){
+      const r=await tf(base+"/api/auth/user",{headers:{authorization:"Bearer "+s.accessToken}});const j=await r.json().catch(()=>({}));
+      if(!r.ok)add("w","সাইন-ইন যাচাই হয়নি: HTTP "+r.status,String(j.error||"")+" — সাইটে Sign out করে আবার ঢুকুন");
+      else{add("w","আপনি যে ইমেইলে ঢুকেছেন",(j.user&&j.user.email)||"(নেই)");
+        if(j.isAdmin)add("ok","আপনি অ্যাডমিন ✅ — মেনুতে Admin panel আসবে (না এলে সাইটের ফাইল পুরনো)");
+        else{add("no","আপনি অ্যাডমিন নন — কারণ",String(j.adminWhy||"(Worker-এ নতুন api.js/admin.js নেই — ডিপ্লয় করুন)"));problems.push("অ্যাডমিন হচ্ছে না: "+String(j.adminWhy||"Worker-এ নতুন api.js ও admin.js ডিপ্লয় করুন"));}}
+    }
+  }catch(e){add("w","অ্যাডমিন যাচাই করা গেল না",String(e&&e.message||e));}
   V.hidden=false;
   V.textContent=problems.length?"মূল সমস্যা: "+problems[0]+(problems.length>1?"  (আরও "+(problems.length-1)+"টি নিচে ❌ চিহ্নে দেখুন)":""):"✅ কোনো সমস্যা পাওয়া যায়নি। সাইট Incognito-তে খুলে আবার Google লগইন দিন।";
 }

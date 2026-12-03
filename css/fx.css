@@ -19,3 +19,8 @@
 @keyframes fxFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){.fx-rip{display:none}}
+
+/* গ্যালাক্সি স্পার্কল */
+.fx-sparks{position:fixed;inset:0;pointer-events:none;z-index:99995;overflow:hidden}
+.fx-sparks i{position:absolute;border-radius:50%;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.fx-sparks{display:none}}
