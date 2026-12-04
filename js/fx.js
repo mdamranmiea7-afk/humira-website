@@ -43,6 +43,7 @@
     var b = e.target.closest && e.target.closest("button,.btn,a.btn,[role=button],.lg-btn");
     if (!b || b.disabled) return;
     spark(e.clientX, e.clientY);
+    try { window.HumiraSound && HumiraSound.click(); } catch (x) {}
   }, { passive: true });
 
   /* ২) কাউন্টার: স্ক্রিনে আসলে 0 থেকে গুনে ওঠে */

@@ -1,4 +1,12 @@
-/* HumiraAI — বাঁকা স্ক্রল: পুরনো .rv রিভিল বন্ধ, curve.js চালু থাকলে এটি কাজ করে */
+/* HumiraAI — স্ক্রল ডেপথ: curve.js চালু থাকলে পুরনো .rv রিভিল বন্ধ থাকে */
 html.curve-on .rv,html.curve-on .js .rv{opacity:1;transform:none;transition:none}
-.cv{will-change:transform,opacity;transition:none!important;backface-visibility:hidden}
+.cv{transition:none!important;transform-origin:50% 50%}
+.cv-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:0;
+  box-shadow:0 0 0 1px rgba(170,125,255,.4),0 0 30px rgba(122,92,255,.30),inset 0 0 26px rgba(170,125,255,.08);will-change:opacity}
 html{overflow-x:clip}
+/* Sound On/Off বাটন */
+.snd-btn{position:fixed;left:14px;bottom:14px;z-index:900;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  color:#dfe3ff;background:rgba(14,19,52,.88);border:1px solid rgba(150,130,255,.35);box-shadow:0 6px 20px #0008;-webkit-tap-highlight-color:transparent;padding:0}
+.snd-btn[hidden]{display:none}
+.snd-btn.off{color:#8a90c0;border-color:rgba(150,130,255,.18)}
+.snd-btn:active{transform:scale(.92)}
